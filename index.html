@@ -65,7 +65,7 @@ body{
 button{font:inherit;cursor:pointer;border:none;background:none;color:inherit;padding:0}
 input,select,textarea{
   font:inherit;color:var(--text);background:var(--g-bg);
-  border:1px solid var(--g-border);border-radius:14px;padding:14px 16px;width:100%;outline:none;
+  border:1px solid var(--g-border);border-radius:14px;padding:13px 15px;width:100%;outline:none;
   transition:all .2s cubic-bezier(.4,0,.2,1);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
 }
 input::placeholder,textarea::placeholder{color:var(--text-muted)}
@@ -138,6 +138,7 @@ main{flex:1;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolli
 .lcard-badges{display:flex;gap:5px;flex-wrap:wrap;margin-top:8px}
 .badge{font-size:10px;padding:3px 8px;border-radius:999px;font-weight:700;text-transform:uppercase}
 .badge.freq{background:var(--g-bg-2);color:var(--text-dim);border:1px solid var(--g-border)}
+.badge.type{background:rgba(6,214,255,.15);color:var(--accent)}
 .badge.overdue{background:rgba(255,61,113,.2);color:#ff6b9d}
 .badge.active{background:rgba(16,227,157,.18);color:var(--cash)}
 .badge.closed{background:var(--g-bg-2);color:var(--text-muted)}
@@ -159,17 +160,19 @@ main{flex:1;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolli
 .form-row label{display:block;font-size:11px;color:var(--text-dim);margin-bottom:6px;font-weight:600;text-transform:uppercase}
 .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .form-grid .form-row{margin-bottom:0}
-.radio-row{display:flex;gap:8px}
-.radio-row label{flex:1;padding:12px 6px;text-align:center;border-radius:12px;background:var(--g-bg);border:1px solid var(--g-border);font-size:12px;font-weight:700;cursor:pointer;margin:0}
+.radio-row{display:flex;gap:6px;flex-wrap:wrap}
+.radio-row label{flex:1;min-width:74px;padding:11px 6px;text-align:center;border-radius:12px;background:var(--g-bg);border:1px solid var(--g-border);font-size:12px;font-weight:700;cursor:pointer;margin:0}
 .radio-row input{display:none}
 .radio-row label:has(input:checked){border-color:var(--accent);background:rgba(6,214,255,.15);color:var(--accent)}
 .check-row{display:flex;align-items:center;gap:10px}
 .check-row input{width:22px;min-width:22px;height:22px;padding:0;margin:0;accent-color:var(--accent)}
 .check-row label{margin:0;flex:1;font-size:13px;color:var(--text);font-weight:500}
-.preview{background:linear-gradient(135deg,rgba(6,214,255,.12),rgba(139,92,246,.12));border:1px solid rgba(6,214,255,.35);border-radius:16px;padding:16px;margin-bottom:14px}
+.preview{background:linear-gradient(135deg,rgba(6,214,255,.12),rgba(139,92,246,.12));border:1px solid rgba(6,214,255,.35);border-radius:16px;padding:14px 16px;margin-bottom:14px}
 .preview .lbl{font-size:11px;color:var(--text-dim);text-transform:uppercase;font-weight:600}
-.preview .val{font-size:24px;font-weight:800;color:var(--accent)}
+.preview .val{font-size:22px;font-weight:800;color:var(--accent)}
+.preview .sub{font-size:12px;color:var(--text-dim);margin-top:4px}
 .preview .warn{font-size:12px;color:var(--danger);margin-top:4px;font-weight:600}
+.hidden-field{display:none}
 
 .primary-btn{width:100%;padding:16px;border-radius:16px;background:var(--grad);color:#fff;font-weight:700;font-size:15px}
 .secondary-btn{padding:14px;border-radius:14px;background:var(--g-bg-2);border:1px solid var(--g-border);font-weight:700;font-size:14px;color:var(--text)}
@@ -188,8 +191,8 @@ nav.bottom-nav{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-
 
 .modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.65);display:none;align-items:flex-end;justify-content:center;z-index:100}
 .modal-backdrop.show{display:flex}
-.modal{background:rgba(20,8,31,.92);border:1px solid var(--g-border-2);width:100%;max-width:520px;border-radius:28px 28px 0 0;padding:18px 20px calc(24px + env(safe-area-inset-bottom));max-height:90vh;overflow-y:auto}
-[data-theme="light"] .modal{background:rgba(255,255,255,.95)}
+.modal{background:rgba(20,8,31,.94);border:1px solid var(--g-border-2);width:100%;max-width:520px;border-radius:28px 28px 0 0;padding:18px 20px calc(24px + env(safe-area-inset-bottom));max-height:90vh;overflow-y:auto}
+[data-theme="light"] .modal{background:rgba(255,255,255,.96)}
 .modal.center{border-radius:24px;margin:auto;padding-bottom:20px;max-width:420px}
 .modal h2{margin:0 0 14px;font-size:18px;font-weight:800}
 .confirm-row{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--g-border);font-size:13px;gap:12px}
@@ -202,7 +205,7 @@ nav.bottom-nav{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-
 .quick-amounts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
 .qa-btn{padding:12px 6px;border-radius:12px;background:var(--g-bg);border:1px solid var(--g-border);font-size:13px;font-weight:700}
 
-.detail-back{display:inline-flex;align-items:center;gap:6px;padding:10px 16px;border-radius:12px;background:var(--g-bg);border:1px solid var(--g-border);font-size:13px;font-weight:700;margin-bottom:14px}
+.detail-back{display:inline-flex;align-items:center;gap:6px;padding:10px 16px;border-radius:12px;background:var(--g-bg);border:1px solid var(--g-border);font-size:13px;font-weight:700;margin-bottom:14px;margin-right:8px}
 .detail-header{background:var(--g-bg);border:1px solid var(--g-border);border-radius:var(--r-md);padding:18px;margin-bottom:14px}
 .detail-name{font-size:22px;font-weight:800}
 .detail-meta{font-size:12px;color:var(--text-dim);margin-top:5px}
@@ -218,7 +221,7 @@ nav.bottom-nav{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-
 .history-table td{padding:10px 8px;border-bottom:1px solid var(--g-border)}
 .history-table tr.sunday{background:rgba(255,179,71,.1)}
 .history-table td.amt{text-align:right;font-weight:700}
-.history-table td.amt.cash{color:var(--cash)} .history-table td.amt.upi{color:var(--upi)} .history-table td.amt.pen{color:var(--penalty)}
+.history-table td.amt.cash{color:var(--cash)} .history-table td.amt.upi{color:var(--upi)} .history-table td.amt.penalty{color:var(--penalty)}
 
 .toast{position:fixed;bottom:108px;left:50%;transform:translateX(-50%) translateY(20px);background:rgba(20,8,31,.94);border:1px solid var(--g-border-2);color:var(--text);padding:12px 20px;border-radius:999px;font-size:13px;font-weight:700;z-index:300;opacity:0;transition:all .25s ease;pointer-events:none;white-space:nowrap}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
@@ -263,9 +266,9 @@ nav.bottom-nav{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-
       <div class="chips" id="routeFilters">
         <button class="chip active" data-filter="all" data-i18n="allRoutes"></button>
         <button class="chip" data-filter="overdue" data-i18n="overdueOnly"></button>
-        <button class="chip" data-filter="daily" data-i18n="daily"></button>
-        <button class="chip" data-filter="weekly" data-i18n="weekly"></button>
-        <button class="chip" data-filter="monthly" data-i18n="monthly"></button>
+        <button class="chip" data-filter="installment" data-i18n="typeInstallment"></button>
+        <button class="chip" data-filter="interest_only" data-i18n="typeInterestOnly"></button>
+        <button class="chip" data-filter="fixed_term" data-i18n="typeFixedTerm"></button>
       </div>
       <div id="routeList"></div>
     </section>
@@ -274,6 +277,7 @@ nav.bottom-nav{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-
       <div class="chips" id="pendingFilters">
         <button class="chip active" data-filter="active" data-i18n="active"></button>
         <button class="chip" data-filter="overdue" data-i18n="overdue"></button>
+        <button class="chip" data-filter="multi" data-i18n="multiLoan"></button>
         <button class="chip" data-filter="closed" data-i18n="closed"></button>
         <button class="chip" data-filter="all" data-i18n="all"></button>
       </div>
@@ -292,6 +296,10 @@ nav.bottom-nav{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-
     <section class="view" id="view-new">
       <form id="loanForm" autocomplete="off">
         <div class="form-card">
+          <div class="form-row">
+            <label data-i18n="existingBorrower"></label>
+            <select name="borrower_id" id="existingBorrowerSelect"></select>
+          </div>
           <div class="form-row"><label data-i18n="borrowerName"></label><input name="borrower_name" data-i18n-ph="phBorrower"></div>
           <div class="form-grid">
             <div class="form-row"><label data-i18n="phone"></label><input name="phone" type="tel" data-i18n-ph="phPhone"></div>
@@ -301,35 +309,99 @@ nav.bottom-nav{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-
         </div>
 
         <div class="form-card">
+          <div class="form-row">
+            <label data-i18n="loanType"></label>
+            <div class="radio-row">
+              <label><input type="radio" name="loan_type" value="installment" checked><span data-i18n="typeInstallment"></span></label>
+              <label><input type="radio" name="loan_type" value="interest_only"><span data-i18n="typeInterestOnly"></span></label>
+              <label><input type="radio" name="loan_type" value="fixed_term"><span data-i18n="typeFixedTerm"></span></label>
+            </div>
+          </div>
+
           <div class="form-grid">
             <div class="form-row"><label data-i18n="sanctioned"></label><input name="sanctioned" type="number" inputmode="decimal" data-i18n-ph="phAmount" step="1"></div>
             <div class="form-row"><label data-i18n="fileCharge"></label><input name="file_charge" type="number" inputmode="decimal" data-i18n-ph="phCharge" step="1"></div>
           </div>
-          <div class="preview" style="margin-top:14px">
-            <div><div class="lbl" data-i18n="netCashHandover"></div><div class="val" id="netPreview">—</div></div>
+
+          <div class="form-row" style="margin-top:14px">
+            <label data-i18n="interestMode"></label>
+            <select name="interest_mode">
+              <option value="none" data-i18n="intNone"></option>
+              <option value="pct_period" data-i18n="intPctPeriod"></option>
+              <option value="flat_period" data-i18n="intFlatPeriod"></option>
+              <option value="flat_total" data-i18n="intFlatTotal"></option>
+            </select>
           </div>
-          <div class="form-row">
-            <label data-i18n="frequency"></label>
-            <div class="radio-row">
-              <label><input type="radio" name="frequency" value="daily" checked><span data-i18n="daily"></span></label>
-              <label><input type="radio" name="frequency" value="weekly"><span data-i18n="weekly"></span></label>
-              <label><input type="radio" name="frequency" value="monthly"><span data-i18n="monthly"></span></label>
+
+          <div class="form-grid" id="interestFields">
+            <div class="form-row" id="ratePctRow"><label data-i18n="ratePct"></label><input name="interest_rate_pct" type="number" inputmode="decimal" step="0.01" placeholder="e.g. 2"></div>
+            <div class="form-row" id="fixedIntRow"><label data-i18n="fixedInterest"></label><input name="interest_fixed_amount" type="number" inputmode="decimal" step="1" placeholder="₹"></div>
+            <div class="form-row hidden-field" id="intPeriodRow">
+              <label data-i18n="period"></label>
+              <select name="interest_period">
+                <option value="day" data-i18n="perDay"></option>
+                <option value="week" data-i18n="perWeek"></option>
+                <option value="month" data-i18n="perMonth"></option>
+              </select>
             </div>
           </div>
-          <div class="form-grid">
-            <div class="form-row"><label data-i18n="duration"></label><input name="installments_count" type="number" inputmode="numeric" data-i18n-ph="phDuration" step="1"></div>
-            <div class="form-row"><label data-i18n="perMissPenalty"></label><input name="per_miss_penalty" type="number" inputmode="decimal" data-i18n-ph="phPenalty" step="1"></div>
+
+          <div class="form-row" style="margin-top:14px">
+            <label data-i18n="durationMode"></label>
+            <div class="radio-row">
+              <label><input type="radio" name="duration_mode" value="unit" checked><span data-i18n="byUnit"></span></label>
+              <label><input type="radio" name="duration_mode" value="dates"><span data-i18n="dateToDate"></span></label>
+            </div>
+          </div>
+
+          <div class="form-grid" id="unitDurationFields">
+            <div class="form-row">
+              <label data-i18n="durationUnit"></label>
+              <select name="duration_unit">
+                <option value="days" data-i18n="days"></option>
+                <option value="weeks" data-i18n="weeks"></option>
+                <option value="months" data-i18n="months"></option>
+              </select>
+            </div>
+            <div class="form-row"><label data-i18n="durationValue"></label><input name="duration_value" type="number" inputmode="numeric" step="1" placeholder="e.g. 60"></div>
+          </div>
+
+          <div class="form-grid hidden-field" id="dateDurationFields">
+            <div class="form-row"><label data-i18n="startDate"></label><input name="start_date" type="date"></div>
+            <div class="form-row"><label data-i18n="endDate"></label><input name="end_date" type="date"></div>
+          </div>
+
+          <div class="form-grid" id="installmentPairFields" style="margin-top:14px">
+            <div class="form-row"><label data-i18n="duration"></label><input name="installments_count" type="number" inputmode="numeric" step="1" placeholder="e.g. 60"></div>
+            <div class="form-row"><label data-i18n="installmentAmt"></label><input name="installment_amount" type="number" inputmode="decimal" step="1" placeholder="₹"></div>
+          </div>
+
+          <div class="form-row" style="margin-top:14px">
+            <label data-i18n="perMissPenalty"></label>
+            <input name="per_miss_penalty" type="number" inputmode="decimal" data-i18n-ph="phPenalty" step="1">
           </div>
           <div class="form-row">
             <div class="check-row"><input type="checkbox" name="skip_sundays" id="skipSun"><label for="skipSun" data-i18n="skipSundays"></label></div>
+          </div>
+
+          <div class="preview" style="margin-top:14px">
+            <div class="lbl" data-i18n="netCashHandover"></div>
+            <div class="val" id="netPreview">—</div>
+            <div class="sub" id="schedulePreview">—</div>
           </div>
         </div>
         <button type="submit" class="primary-btn" data-i18n="createLoan"></button>
       </form>
     </section>
 
+    <section class="view" id="view-borrower">
+      <button class="detail-back" id="borrowerBack">← <span data-i18n="back"></span></button>
+      <div id="borrowerContent"></div>
+    </section>
+
     <section class="view" id="view-detail">
       <button class="detail-back" id="detailBack">← <span data-i18n="back"></span></button>
+      <button class="detail-back" id="detailToBorrower"></button>
       <div id="detailContent"></div>
     </section>
 
@@ -375,7 +447,7 @@ nav.bottom-nav{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-
         <button class="row-btn danger-btn" id="wipeBtn"><span data-i18n="wipeData"></span><span>⚠</span></button>
       </div>
       <div style="text-align:center;color:var(--text-muted);font-size:11px;padding:12px 0">
-        Vasool v1.3 · <span data-i18n="keepIsolated"></span>
+        Vasool v2.0 · <span data-i18n="keepIsolated"></span>
       </div>
     </section>
   </main>
@@ -391,7 +463,23 @@ nav.bottom-nav{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-
 </div>
 
 <div class="modal-backdrop" id="confirmModal"><div class="modal center"><h2 data-i18n="confirmLoanTitle"></h2><div id="confirmBody"></div><div class="modal-actions"><button class="cancel" id="confirmEdit" data-i18n="edit"></button><button class="ok" id="confirmSave" data-i18n="confirmLoan"></button></div></div></div>
-<div class="modal-backdrop" id="amountModal"><div class="modal"><h2 id="amountTitle"></h2><input id="amountInput" type="number" inputmode="decimal" step="1" placeholder="0"><div class="quick-amounts" id="amountChips"></div><div class="modal-actions"><button class="cancel" id="amountCancel" data-i18n="cancel"></button><button class="ok" id="amountSave" data-i18n="save"></button></div></div></div>
+<div class="modal-backdrop" id="amountModal">
+  <div class="modal">
+    <h2 id="amountTitle"></h2>
+    <div class="form-row">
+      <label data-i18n="allocation"></label>
+      <select id="amountAlloc">
+        <option value="installment" data-i18n="allocInstallment"></option>
+        <option value="interest" data-i18n="allocInterest"></option>
+        <option value="principal" data-i18n="allocPrincipal"></option>
+        <option value="penalty" data-i18n="penalty"></option>
+      </select>
+    </div>
+    <input id="amountInput" type="number" inputmode="decimal" step="1" placeholder="0">
+    <div class="quick-amounts" id="amountChips"></div>
+    <div class="modal-actions"><button class="cancel" id="amountCancel" data-i18n="cancel"></button><button class="ok" id="amountSave" data-i18n="save"></button></div>
+  </div>
+</div>
 <div class="modal-backdrop" id="actionModal"><div class="modal"><h2 id="actionTitle"></h2><div id="actionBody"></div><div class="modal-actions"><button class="cancel" id="actionCancel" data-i18n="cancel"></button><button class="ok" id="actionSave" data-i18n="save"></button></div></div></div>
 <div class="modal-backdrop" id="summaryModal"><div class="modal center"><h2 data-i18n="importSummary"></h2><div id="summaryBody"></div><div class="modal-actions"><button class="ok" id="summaryClose" data-i18n="ok"></button></div></div></div>
 <div class="toast" id="toast"></div>
@@ -402,21 +490,28 @@ nav.bottom-nav{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-
 const I18N = {
   en: {
     cashIn:'Cash In', upiIn:'UPI In', netGiven:'Net Given', pocket:'Pocket',
-    searchPh:'Search borrower, area…', allRoutes:'All Routes', overdueOnly:'Overdue Only',
-    daily:'Daily', weekly:'Weekly', monthly:'Monthly',
-    active:'Active', overdue:'Overdue', closed:'Closed', all:'All',
+    searchPh:'Search borrower, area…', allRoutes:'All Loans', overdueOnly:'Overdue Only',
+    active:'Active', overdue:'Overdue', multiLoan:'Multi-Loan', closed:'Closed', all:'All',
     sortOverdue:'Highest Overdue', sortBalance:'Highest Balance', sortRoute:'By Route', sortName:'By Name',
+    existingBorrower:'Attach to Existing Profile', newProfileOption:'+ Create New Borrower Profile',
     borrowerName:'Borrower Name', phone:'Phone', area:'Area / Route', guarantor:'Guarantor',
-    sanctioned:'Sanctioned Amount', fileCharge:'File Charge', frequency:'Frequency', duration:'Installments',
-    perMissPenalty:'Per-Miss Penalty', skipSundays:'Skip Sundays (daily only)',
+    loanType:'Loan Type', typeInstallment:'Installment', typeInterestOnly:'Interest-Only', typeFixedTerm:'Fixed Term',
+    interestMode:'Interest Rule', intNone:'No Extra Interest', intPctPeriod:'% Per Period', intFlatPeriod:'Fixed ₹ Per Period', intFlatTotal:'Fixed ₹ Full Duration',
+    ratePct:'Rate (%)', fixedInterest:'Fixed Interest (₹)', period:'Accrual Period',
+    perDay:'Per Day', perWeek:'Per Week', perMonth:'Per Month',
+    durationMode:'Duration Mode', byUnit:'Days / Weeks / Months', dateToDate:'Date → Date',
+    durationUnit:'Unit', durationValue:'Duration Value', days:'Days', weeks:'Weeks', months:'Months',
+    startDate:'Start Date', endDate:'End Date',
+    sanctioned:'Sanctioned Amount', fileCharge:'File Charge', duration:'Installments', installmentAmt:'Installment ₹',
+    perMissPenalty:'Per-Miss Penalty', skipSundays:'Skip Sundays (daily)',
     netCashHandover:'Net Cash Handed Over', createLoan:'Create Loan',
     phBorrower:'e.g. Ramesh Kumar', phPhone:'10-digit number', phArea:'e.g. Sector 5',
-    phGuarantor:'Guarantor name', phAmount:'₹ amount', phCharge:'₹ file charge',
-    phPenalty:'₹ per miss', phDuration:'e.g. 60',
+    phGuarantor:'Guarantor name', phAmount:'₹ amount', phCharge:'₹ file charge', phPenalty:'₹ per miss',
     confirmLoanTitle:'Confirm Loan', confirmLoan:'Confirm Loan', edit:'Edit', cancel:'Cancel', save:'Save',
-    back:'Back', navRoutes:'Routes', navPending:'Pending', navNew:'New', navSettings:'Settings',
+    back:'Back', openProfile:'Open Profile', navRoutes:'Loans', navPending:'Profiles', navNew:'New', navSettings:'Settings',
     addCash:'+Cash', addUpi:'+UPI', addPenalty:'+Penalty',
-    rollover:'Rollover', rebateClose:'Rebate Close', whatsapp:'WhatsApp Receipt',
+    allocation:'Allocate Payment To', allocInstallment:'Installment / Auto', allocInterest:'Interest', allocPrincipal:'Principal',
+    rollover:'Rollover', rebateClose:'Rebate Close', whatsapp:'WhatsApp Receipt', whatsappAll:'Combined Statement',
     appearance:'Appearance', theme:'Theme', security:'Security', setPin:'Set PIN', pinSet:'Set', pinNotSet:'Not set',
     dataPortability:'Data Portability', exportJson:'Export JSON', importJson:'Import JSON',
     exportLoansCsv:'Export Loans CSV', exportCollCsv:'Export Collections CSV',
@@ -433,8 +528,8 @@ const I18N = {
     emptyNoLoans:'No loans yet', emptyNoLoansSub:'Tap ＋ to create your first loan',
     emptyNoResults:'No results', emptyNoResultsSub:'Try a different filter or search',
     cash:'Cash', upi:'UPI', penalty:'Penalty', date:'Date', amount:'Amount', type:'Type',
-    history:'Payment History', sanctionedS:'Sanctioned', collected:'Collected',
-    balance:'Balance', overdueS:'Overdue', progressLbl:'Progress',
+    history:'Payment History', loansInProfile:'Loans in Profile',
+    sanctionedS:'Total Payable', collected:'Collected', balance:'Balance', overdueS:'Overdue',
     rolloverTitle:'Rollover Loan', rolloverDesc:'Close old balance and open a new loan after deducting old balance.',
     newSanctioned:'New Sanctioned', newFileCharge:'New File Charge', newDuration:'New Installments',
     newFrequency:'New Frequency', oldBalance:'Old Balance', netCashNew:'Net Cash to Hand Over',
@@ -442,27 +537,33 @@ const I18N = {
     discount:'Discount', finalPayment:'Final Payment', totalSettle:'Total Settles',
     importSummary:'Import Summary', rowsTotal:'Rows', rowsAdded:'Added', rowsSkipped:'Skipped', rowsFailed:'Failed',
     ok:'OK', confirmClose:'Confirm Close', confirmRollover:'Confirm Rollover',
-    daysOverdue:'overdue', dueToday:'due today', upcoming:'on track', installments:'installments',
+    daysOverdue:'overdue', dueToday:'due today', upcoming:'on track',
     invalidAmount:'Enter a valid amount', alreadyClosed:'Loan already closed', pinRequired:'Set a PIN first',
     negativeHandover:'Warning: net cash handover is negative'
   },
   hi: {
     cashIn:'नकद आया', upiIn:'UPI आया', netGiven:'नकद दिया', pocket:'जेब',
-    searchPh:'नाम, एरिया खोजें…', allRoutes:'सभी रूट', overdueOnly:'सिर्फ़ बकाया',
-    daily:'दैनिक', weekly:'साप्ताहिक', monthly:'मासिक',
-    active:'चालू', overdue:'बकाया', closed:'बंद', all:'सभी',
+    searchPh:'नाम, एरिया खोजें…', allRoutes:'सभी कर्ज़', overdueOnly:'सिर्फ़ बकाया',
+    active:'चालू', overdue:'बकाया', multiLoan:'मल्टी-लोन', closed:'बंद', all:'सभी',
     sortOverdue:'सबसे ज़्यादा बकाया', sortBalance:'सबसे ज़्यादा राशि', sortRoute:'रूट से', sortName:'नाम से',
+    existingBorrower:'मौजूदा प्रोफ़ाइल से जोड़ें', newProfileOption:'+ नई कर्ज़दार प्रोफ़ाइल',
     borrowerName:'कर्ज़दार का नाम', phone:'फ़ोन', area:'एरिया / रूट', guarantor:'गारंटर',
-    sanctioned:'स्वीकृत राशि', fileCharge:'फाइल चार्ज', frequency:'आवृत्ति', duration:'किस्तें',
-    perMissPenalty:'प्रति-चूक जुर्माना', skipSundays:'रविवार छोड़ें (सिर्फ़ दैनिक)',
+    loanType:'कर्ज़ का प्रकार', typeInstallment:'किस्त', typeInterestOnly:'सिर्फ़ ब्याज', typeFixedTerm:'फिक्स्ड अवधि',
+    interestMode:'ब्याज नियम', intNone:'अतिरिक्त ब्याज नहीं', intPctPeriod:'% प्रति अवधि', intFlatPeriod:'फिक्स्ड ₹ प्रति अवधि', intFlatTotal:'पूरी अवधि का फिक्स्ड ₹',
+    ratePct:'दर (%)', fixedInterest:'फिक्स्ड ब्याज (₹)', period:'अवधि',
+    perDay:'प्रति दिन', perWeek:'प्रति सप्ताह', perMonth:'प्रति माह',
+    durationMode:'अवधि मोड', byUnit:'दिन / सप्ताह / माह', dateToDate:'तारीख → तारीख',
+    durationUnit:'इकाई', durationValue:'अवधि मान', days:'दिन', weeks:'सप्ताह', months:'माह',
+    startDate:'शुरू तारीख', endDate:'अंतिम तारीख',
+    sanctioned:'स्वीकृत राशि', fileCharge:'फाइल चार्ज', duration:'किस्तें', installmentAmt:'किस्त ₹',
+    perMissPenalty:'प्रति-चूक जुर्माना', skipSundays:'रविवार छोड़ें (दैनिक)',
     netCashHandover:'हाथ में दी गई नकद', createLoan:'कर्ज़ बनाएँ',
-    phBorrower:'जैसे: रमेश कुमार', phPhone:'10 अंकों का नंबर', phArea:'जैसे: सेक्टर 5',
-    phGuarantor:'गारंटर का नाम', phAmount:'₹ राशि', phCharge:'₹ फाइल चार्ज',
-    phPenalty:'₹ प्रति चूक', phDuration:'जैसे: 60',
+    phBorrower:'जैसे: रमेश कुमार', phPhone:'10 अंकों का नंबर', phArea:'जैसे: सेक्टर 5', phGuarantor:'गारंटर का नाम', phAmount:'₹ राशि', phCharge:'₹ फाइल चार्ज', phPenalty:'₹ प्रति चूक',
     confirmLoanTitle:'कर्ज़ की पुष्टि', confirmLoan:'कर्ज़ पक्का करें', edit:'बदलें', cancel:'रद्द', save:'सेव',
-    back:'पीछे', navRoutes:'रूट', navPending:'बकाया', navNew:'नया', navSettings:'सेटिंग',
+    back:'पीछे', openProfile:'प्रोफ़ाइल देखें', navRoutes:'कर्ज़', navPending:'प्रोफ़ाइल', navNew:'नया', navSettings:'सेटिंग',
     addCash:'+नकद', addUpi:'+UPI', addPenalty:'+जुर्माना',
-    rollover:'खाता पलट', rebateClose:'छूट पर बंद', whatsapp:'WhatsApp रसीद',
+    allocation:'भुगतान आवंटन', allocInstallment:'किस्त / ऑटो', allocInterest:'ब्याज', allocPrincipal:'मूलधन',
+    rollover:'खाता पलट', rebateClose:'छूट पर बंद', whatsapp:'WhatsApp रसीद', whatsappAll:'पूरा विवरण',
     appearance:'दिखावट', theme:'थीम', security:'सुरक्षा', setPin:'पिन सेट करें', pinSet:'सेट', pinNotSet:'सेट नहीं',
     dataPortability:'डेटा', exportJson:'JSON निर्यात', importJson:'JSON आयात',
     exportLoansCsv:'कर्ज़ CSV निर्यात', exportCollCsv:'वसूली CSV निर्यात',
@@ -479,8 +580,8 @@ const I18N = {
     emptyNoLoans:'अभी कोई कर्ज़ नहीं', emptyNoLoansSub:'पहला कर्ज़ बनाने के लिए ＋ दबाएँ',
     emptyNoResults:'कोई परिणाम नहीं', emptyNoResultsSub:'दूसरा फ़िल्टर या खोज आज़माएँ',
     cash:'नकद', upi:'UPI', penalty:'जुर्माना', date:'तारीख', amount:'राशि', type:'प्रकार',
-    history:'भुगतान इतिहास', sanctionedS:'स्वीकृत', collected:'जमा',
-    balance:'बकाया', overdueS:'बकाया', progressLbl:'प्रगति',
+    history:'भुगतान इतिहास', loansInProfile:'प्रोफ़ाइल के कर्ज़',
+    sanctionedS:'कुल देय', collected:'जमा', balance:'बकाया', overdueS:'बकाया',
     rolloverTitle:'खाता पलट', rolloverDesc:'पुराना बकाया घटाकर नया कर्ज़ खोलें।',
     newSanctioned:'नई स्वीकृत', newFileCharge:'नया फाइल चार्ज', newDuration:'नई किस्तें',
     newFrequency:'नई आवृत्ति', oldBalance:'पुराना बकाया', netCashNew:'हाथ में देने योग्य नकद',
@@ -488,7 +589,7 @@ const I18N = {
     discount:'छूट', finalPayment:'अंतिम भुगतान', totalSettle:'कुल निपटान',
     importSummary:'आयात सारांश', rowsTotal:'पंक्तियाँ', rowsAdded:'जोड़ी', rowsSkipped:'छोड़ी', rowsFailed:'विफल',
     ok:'ठीक', confirmClose:'बंद करें', confirmRollover:'पलटें',
-    daysOverdue:'बकाया', dueToday:'आज देय', upcoming:'ठीक', installments:'किस्तें',
+    daysOverdue:'बकाया', dueToday:'आज देय', upcoming:'ठीक',
     invalidAmount:'मान्य राशि डालें', alreadyClosed:'कर्ज़ पहले ही बंद', pinRequired:'पहले पिन सेट करें',
     negativeHandover:'चेतावनी: हाथ में देने योग्य नकद ऋणात्मक है'
   }
@@ -496,17 +597,51 @@ const I18N = {
 
 let LANG = 'en';
 const t = k => (I18N[LANG] && I18N[LANG][k]) || I18N.en[k] || k;
-const STORE_KEY = 'vasool.v1';
+const STORE_KEY = 'vasool.v2';
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 let state = loadState();
-let editingFormData = null, currentLoanId = null, currentAmountCtx = null, currentActionCtx = null;
+let editingFormData = null, currentLoanId = null, currentBorrowerId = null, currentAmountCtx = null, currentActionCtx = null, calcSource = 'count';
 
 function defaultState(){
-  return { lang:'en', theme:'amoled', loans:[], collections:[], pinHash:null, supabase:{ url:'', key:'', email:'', userId:null, token:null, lastSync:null } };
+  return { lang:'en', theme:'amoled', borrowers:[], loans:[], collections:[], pinHash:null, supabase:{ url:'', key:'', email:'', userId:null, token:null, lastSync:null } };
 }
 function loadState(){
-  try { const s = JSON.parse(localStorage.getItem(STORE_KEY)); return s ? { ...defaultState(), ...s, supabase: { ...defaultState().supabase, ...(s.supabase||{}) } } : defaultState(); }
-  catch { return defaultState(); }
+  try {
+    const raw = JSON.parse(localStorage.getItem(STORE_KEY) || localStorage.getItem('vasool.v1') || 'null');
+    if (!raw) return defaultState();
+    const base = { ...defaultState(), ...raw, supabase: { ...defaultState().supabase, ...(raw.supabase||{}) } };
+    base.borrowers = Array.isArray(base.borrowers) ? base.borrowers : [];
+    base.loans = Array.isArray(base.loans) ? base.loans : [];
+    base.collections = Array.isArray(base.collections) ? base.collections : [];
+    return migrateBorrowers(base);
+  } catch { return defaultState(); }
+}
+function migrateBorrowers(st){
+  const byKey = new Map();
+  for (const b of st.borrowers){
+    const key = `${(b.name||'').trim().toLowerCase()}|${(b.phone||'').replace(/\D/g,'')}`;
+    if (key !== '|') byKey.set(key, b);
+  }
+  for (const l of st.loans){
+    if (l.borrower_id && st.borrowers.some(b => b.id === l.borrower_id)) continue;
+    const key = `${(l.borrower_name||'').trim().toLowerCase()}|${(l.phone||'').replace(/\D/g,'')}`;
+    let b = byKey.get(key);
+    if (!b){
+      b = { id: uid(), name: l.borrower_name || '—', phone: l.phone || '', area_route: l.area || '', guarantor_name: l.guarantor || '', notes: '', risk_flag: false, created_at: l.created_at || todayISO(), updated_at: new Date().toISOString() };
+      st.borrowers.push(b);
+      if (key !== '|') byKey.set(key, b);
+    }
+    l.borrower_id = b.id;
+    l.loan_type = l.loan_type || 'installment';
+    l.interest_mode = l.interest_mode || 'none';
+    l.interest_rate_pct = Number(l.interest_rate_pct) || 0;
+    l.interest_fixed_amount = Number(l.interest_fixed_amount) || 0;
+    l.interest_period = l.interest_period || 'month';
+    l.duration_unit = l.duration_unit || (l.frequency === 'weekly' ? 'weeks' : l.frequency === 'monthly' ? 'months' : 'days');
+    l.duration_value = Number(l.duration_value) || Number(l.installments_count) || 1;
+    l.start_date = l.start_date || l.created_at || todayISO();
+  }
+  return st;
 }
 function saveState(){ try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch { toast('Storage full'); } }
 function uid(){
@@ -524,58 +659,215 @@ function todayISO(){
 function fmtINR(n){ return (n == null || Number.isNaN(Number(n))) ? '—' : '₹' + Math.round(Number(n)).toLocaleString('en-IN'); }
 function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 
-const getLoan = id => state.loans.find(l => l.id === id);
-const getCollections = loanId => state.collections.filter(c => c.loan_id === loanId).sort((a,b) => a.date.localeCompare(b.date));
+const activeLoans = () => state.loans.filter(l => !l.deleted_at);
+const activeCollections = () => state.collections.filter(c => !c.deleted_at);
+const getLoan = id => activeLoans().find(l => l.id === id);
+const getBorrower = id => state.borrowers.find(b => b.id === id);
+const getCollections = loanId => activeCollections().filter(c => c.loan_id === loanId).sort((a,b) => a.date.localeCompare(b.date));
 const getCollected = loanId => getCollections(loanId).reduce((s,c) => s + Number(c.amount||0), 0);
 
+function daysBetween(startISO, endISO){
+  const a = new Date(startISO + 'T00:00:00');
+  const b = new Date(endISO + 'T00:00:00');
+  return Math.max(0, Math.round((b - a) / 86400000));
+}
+function computeEndDate(startISO, unit, val){
+  const d = new Date((startISO || todayISO()) + 'T00:00:00');
+  const n = Math.max(1, Number(val) || 1);
+  if (unit === 'weeks') d.setDate(d.getDate() + n * 7);
+  else if (unit === 'months') d.setMonth(d.getMonth() + n);
+  else d.setDate(d.getDate() + n);
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+function periodsElapsed(loan, asOfISO){
+  const start = loan.start_date || loan.created_at || todayISO();
+  const days = daysBetween(start, asOfISO);
+  const p = loan.interest_period || 'month';
+  if (p === 'day') return days;
+  if (p === 'week') return Math.floor(days / 7);
+  return Math.floor(days / 30);
+}
+function computeTotalInterest(cfg){
+  const principal = Number(cfg.sanctioned) || 0;
+  const mode = cfg.interest_mode || 'none';
+  if (mode === 'none' || principal <= 0) return 0;
+  if (mode === 'flat_total') return Number(cfg.interest_fixed_amount) || 0;
+  if (mode === 'flat_period'){
+    const units = cfg.duration_mode === 'dates' && cfg.end_date
+      ? Math.max(1, Math.ceil(daysBetween(cfg.start_date || todayISO(), cfg.end_date) / (cfg.interest_period === 'day' ? 1 : cfg.interest_period === 'week' ? 7 : 30)))
+      : Math.max(1, Number(cfg.duration_value) || 1);
+    return (Number(cfg.interest_fixed_amount) || 0) * units;
+  }
+  if (mode === 'pct_period'){
+    const units = cfg.duration_mode === 'dates' && cfg.end_date
+      ? Math.max(1, Math.ceil(daysBetween(cfg.start_date || todayISO(), cfg.end_date) / (cfg.interest_period === 'day' ? 1 : cfg.interest_period === 'week' ? 7 : 30)))
+      : Math.max(1, Number(cfg.duration_value) || 1);
+    return principal * ((Number(cfg.interest_rate_pct) || 0) / 100) * units;
+  }
+  return 0;
+}
 function dueInstallments(loan, asOf){
-  if (!loan.created_at || !loan.installments_count) return 0;
-  const start = new Date(loan.created_at + 'T00:00:00');
+  const count = Number(loan.installments_count) || 0;
+  if (!count) return 0;
+  const start = new Date((loan.start_date || loan.created_at || todayISO()) + 'T00:00:00');
   const end = new Date(asOf + 'T23:59:59');
   const interval = loan.frequency === 'weekly' ? 7 : loan.frequency === 'monthly' ? 30 : 1;
-  let count = 0, cursor = new Date(start);
-  for (let i = 0; i < loan.installments_count; i++){
+  let reached = 0, cursor = new Date(start);
+  for (let i = 0; i < count; i++){
     if (loan.frequency === 'daily' && loan.skip_sundays) do { cursor.setDate(cursor.getDate() + 1); } while (cursor.getDay() === 0);
     else if (loan.frequency === 'monthly') cursor.setMonth(cursor.getMonth() + 1);
     else cursor.setDate(cursor.getDate() + interval);
-    if (cursor <= end) count++; else break;
+    if (cursor <= end) reached++; else break;
   }
-  return count;
+  return reached;
 }
 function loanStats(loan){
   const collected = getCollected(loan.id);
   const sanctioned = Number(loan.sanctioned) || 0;
   const rebate = Number(loan.rebate_discount) || 0;
-  const balance = Math.max(0, sanctioned - collected - rebate);
-  const instSize = loan.installments_count > 0 ? sanctioned / loan.installments_count : 0;
-  const dueAmount = dueInstallments(loan, todayISO()) * instSize;
+  const totalInterest = computeTotalInterest(loan);
+  const totalPayable = loan.loan_type === 'interest_only' ? sanctioned : sanctioned + totalInterest;
+  const balance = Math.max(0, totalPayable - collected - rebate);
+  const instCount = Number(loan.installments_count) || 0;
+  const instSize = instCount > 0 ? totalPayable / instCount : 0;
+  let dueAmount = 0;
+  if (loan.loan_type === 'interest_only'){
+    const elapsed = periodsElapsed(loan, todayISO());
+    const perPeriod = loan.interest_mode === 'flat_period'
+      ? (Number(loan.interest_fixed_amount) || 0)
+      : principalOrSanctionedPct(loan);
+    dueAmount = elapsed * perPeriod;
+  } else {
+    dueAmount = dueInstallments(loan, todayISO()) * instSize;
+  }
   const overdue = loan.status === 'closed' ? 0 : Math.max(0, dueAmount - collected);
-  const progress = sanctioned > 0 ? Math.min(1, (collected + rebate) / sanctioned) : 0;
-  return { collected, sanctioned, rebate, balance, instSize, dueAmount, overdue, progress };
+  const progress = totalPayable > 0 ? Math.min(1, (collected + rebate) / totalPayable) : 0;
+  return { collected, sanctioned, totalInterest, totalPayable, rebate, balance, instSize, dueAmount, overdue, progress };
+}
+function principalOrSanctionedPct(loan){
+  return (Number(loan.sanctioned) || 0) * ((Number(loan.interest_rate_pct) || 0) / 100);
 }
 function loanStatus(loan){
   if (loan.status === 'closed') return 'closed';
   return loanStats(loan).overdue > 0.5 ? 'overdue' : 'active';
 }
-function nextAreaList(){
-  const areas = [...new Set(state.loans.map(l => l.area).filter(Boolean))];
-  document.getElementById('areaList').innerHTML = areas.map(a => `<option value="${esc(a)}">`).join('');
+function borrowerStats(borrowerId){
+  const loans = activeLoans().filter(l => l.borrower_id === borrowerId);
+  return loans.reduce((acc, l) => {
+    const st = loanStats(l);
+    acc.count += 1;
+    if (l.status !== 'closed') acc.activeCount += 1;
+    acc.payable += st.totalPayable;
+    acc.collected += st.collected;
+    acc.balance += st.balance;
+    acc.overdue += st.overdue;
+    return acc;
+  }, { count:0, activeCount:0, payable:0, collected:0, balance:0, overdue:0 });
 }
+
+function nextAreaList(){
+  const areas = [...new Set([...state.borrowers.map(b => b.area_route), ...activeLoans().map(l => l.area)].filter(Boolean))];
+  document.getElementById('areaList').innerHTML = areas.map(a => `<option value="${esc(a)}">`).join('');
+  const sel = document.getElementById('existingBorrowerSelect');
+  const prev = sel.value;
+  sel.innerHTML = `<option value="">${esc(t('newProfileOption'))}</option>` + state.borrowers
+    .slice().sort((a,b) => (a.name||'').localeCompare(b.name||''))
+    .map(b => `<option value="${b.id}">${esc(b.name)}${b.area_route ? ` (${esc(b.area_route)})` : ''}</option>`).join('');
+  if (prev && state.borrowers.some(b => b.id === prev)) sel.value = prev;
+}
+
+document.getElementById('existingBorrowerSelect').addEventListener('change', e => {
+  const b = getBorrower(e.target.value);
+  const f = document.getElementById('loanForm');
+  if (!b) return;
+  f.borrower_name.value = b.name || '';
+  f.phone.value = b.phone || '';
+  f.area.value = b.area_route || '';
+  f.guarantor.value = b.guarantor_name || '';
+});
+
+function getFormConfig(){
+  const f = document.getElementById('loanForm');
+  const loanType = f.querySelector('[name=loan_type]:checked')?.value || 'installment';
+  const durationMode = f.querySelector('[name=duration_mode]:checked')?.value || 'unit';
+  const sanctioned = Number(f.sanctioned.value) || 0;
+  const fileCharge = Number(f.file_charge.value) || 0;
+  const interestMode = f.interest_mode.value;
+  const interestRatePct = Number(f.interest_rate_pct.value) || 0;
+  const interestFixedAmount = Number(f.interest_fixed_amount.value) || 0;
+  const interestPeriod = f.interest_period.value;
+  const durationUnit = f.duration_unit.value;
+  const durationValue = Number(f.duration_value.value) || 0;
+  const startDate = f.start_date.value || todayISO();
+  const endDate = f.end_date.value || computeEndDate(startDate, durationUnit, durationValue || 1);
+  const skipSundays = !!f.skip_sundays.checked;
+  const frequency = durationUnit === 'weeks' ? 'weekly' : durationUnit === 'months' ? 'monthly' : 'daily';
+  return { loanType, durationMode, sanctioned, fileCharge, interestMode, interestRatePct, interestFixedAmount, interestPeriod, durationUnit, durationValue, startDate, endDate, skipSundays, frequency };
+}
+
+function toggleLoanFormSections(){
+  const f = document.getElementById('loanForm');
+  const cfg = getFormConfig();
+  const mode = cfg.interestMode;
+  document.getElementById('ratePctRow').classList.toggle('hidden-field', mode !== 'pct_period');
+  document.getElementById('fixedIntRow').classList.toggle('hidden-field', mode !== 'flat_period' && mode !== 'flat_total');
+  document.getElementById('intPeriodRow').classList.toggle('hidden-field', mode !== 'pct_period' && mode !== 'flat_period');
+  document.getElementById('unitDurationFields').classList.toggle('hidden-field', cfg.durationMode !== 'unit');
+  document.getElementById('dateDurationFields').classList.toggle('hidden-field', cfg.durationMode !== 'dates');
+  document.getElementById('installmentPairFields').classList.toggle('hidden-field', cfg.loanType === 'interest_only');
+}
+
+function syncScheduleFields(changed){
+  if (changed) calcSource = changed;
+  const f = document.getElementById('loanForm');
+  const cfg = getFormConfig();
+  const totalInterest = computeTotalInterest(cfg);
+  const totalPayable = cfg.loanType === 'interest_only' ? cfg.sanctioned : cfg.sanctioned + totalInterest;
+  const countEl = f.installments_count;
+  const amtEl = f.installment_amount;
+
+  if (cfg.loanType !== 'interest_only' && totalPayable > 0){
+    if (calcSource === 'count'){
+      const n = Number(countEl.value);
+      if (n > 0) amtEl.value = Math.round(totalPayable / n);
+    } else {
+      const amt = Number(amtEl.value);
+      if (amt > 0) countEl.value = Math.max(1, Math.ceil(totalPayable / amt));
+    }
+  }
+  const n = Number(countEl.value) || 0;
+  const amt = Number(amtEl.value) || 0;
+  document.getElementById('netPreview').textContent = (cfg.sanctioned || cfg.fileCharge) ? fmtINR(cfg.sanctioned - cfg.fileCharge) : '—';
+  document.getElementById('schedulePreview').textContent = cfg.loanType === 'interest_only'
+    ? `Interest: ${fmtINR(totalInterest)} · Principal: ${fmtINR(cfg.sanctioned)}`
+    : `Payable: ${fmtINR(totalPayable)} (Int ${fmtINR(totalInterest)}) · ${n || 0} × ${fmtINR(amt)} · End: ${cfg.endDate}`;
+}
+
+document.querySelectorAll('#loanForm input, #loanForm select').forEach(el => {
+  el.addEventListener('input', () => {
+    toggleLoanFormSections();
+    if (el.name === 'installments_count') syncScheduleFields('count');
+    else if (el.name === 'installment_amount') syncScheduleFields('amount');
+    else syncScheduleFields();
+  });
+  el.addEventListener('change', () => { toggleLoanFormSections(); syncScheduleFields(); });
+});
 
 let routeFilter = 'all', routeSearch = '';
 function renderRoutes(){
   const td = todayISO();
-  const cash = state.collections.filter(c => c.date === td && c.type === 'cash').reduce((s,c) => s + Number(c.amount||0), 0);
-  const upi = state.collections.filter(c => c.date === td && c.type === 'upi').reduce((s,c) => s + Number(c.amount||0), 0);
-  const given = state.loans.filter(l => l.created_at === td).reduce((s,l) => s + (Number(l.sanctioned||0) - Number(l.file_charge||0)), 0);
+  const cols = activeCollections();
+  const cash = cols.filter(c => c.date === td && c.type === 'cash').reduce((s,c) => s + Number(c.amount||0), 0);
+  const upi = cols.filter(c => c.date === td && c.type === 'upi').reduce((s,c) => s + Number(c.amount||0), 0);
+  const given = activeLoans().filter(l => (l.start_date || l.created_at) === td).reduce((s,l) => s + (Number(l.sanctioned||0) - Number(l.file_charge||0)), 0);
   document.getElementById('kpiCash').textContent = fmtINR(cash);
   document.getElementById('kpiUpi').textContent = fmtINR(upi);
   document.getElementById('kpiGiven').textContent = fmtINR(given);
   document.getElementById('kpiPocket').textContent = fmtINR(cash - given);
 
-  let loans = state.loans.filter(l => l.status !== 'closed');
+  let loans = activeLoans().filter(l => l.status !== 'closed');
   if (routeFilter === 'overdue') loans = loans.filter(l => loanStatus(l) === 'overdue');
-  else if (['daily','weekly','monthly'].includes(routeFilter)) loans = loans.filter(l => l.frequency === routeFilter);
+  else if (['installment','interest_only','fixed_term'].includes(routeFilter)) loans = loans.filter(l => (l.loan_type || 'installment') === routeFilter);
   if (routeSearch){
     const q = routeSearch.toLowerCase();
     loans = loans.filter(l => (l.borrower_name||'').toLowerCase().includes(q) || (l.area||'').toLowerCase().includes(q) || (l.phone||'').includes(q));
@@ -594,8 +886,8 @@ function renderRoutes(){
       <div class="lcard-head">
         <div style="flex:1;min-width:0">
           <div class="lcard-name">${esc(loan.borrower_name||'—')}</div>
-          <div class="lcard-sub">${esc(loan.area||'—')} · ${esc(t(loan.frequency))} · ${loan.installments_count||0} ${t('installments')}</div>
-          <div class="lcard-badges"><span class="badge freq">${esc(t(loan.frequency))}</span><span class="badge ${status}">${esc(t(status))}</span></div>
+          <div class="lcard-sub">${esc(loan.area||'—')} · ${esc(loan.start_date||loan.created_at||'')} → ${esc(loan.end_date||'—')}</div>
+          <div class="lcard-badges"><span class="badge type">${esc(loan.loan_type||'installment')}</span><span class="badge ${status}">${esc(t(status))}</span></div>
         </div>
         <div class="lcard-money"><div class="bal">${fmtINR(st.balance)}</div><div class="due ${isOd?'od':''}">${esc(dueLabel)}</div></div>
       </div>
@@ -611,59 +903,115 @@ function renderRoutes(){
 
 let pendingFilter = 'active', pendingSort = 'overdue', pendingSearch = '';
 function renderPending(){
-  let loans = [...state.loans];
-  if (pendingFilter === 'active') loans = loans.filter(l => loanStatus(l) === 'active');
-  else if (pendingFilter === 'overdue') loans = loans.filter(l => loanStatus(l) === 'overdue');
-  else if (pendingFilter === 'closed') loans = loans.filter(l => l.status === 'closed');
+  let list = state.borrowers.map(b => ({ borrower: b, stats: borrowerStats(b.id) })).filter(x => x.stats.count > 0);
+  if (pendingFilter === 'active') list = list.filter(x => x.stats.activeCount > 0 && x.stats.overdue <= 0.5);
+  else if (pendingFilter === 'overdue') list = list.filter(x => x.stats.overdue > 0.5);
+  else if (pendingFilter === 'multi') list = list.filter(x => x.stats.count > 1);
+  else if (pendingFilter === 'closed') list = list.filter(x => x.stats.activeCount === 0);
   if (pendingSearch){
     const q = pendingSearch.toLowerCase();
-    loans = loans.filter(l => (l.borrower_name||'').toLowerCase().includes(q) || (l.area||'').toLowerCase().includes(q) || (l.phone||'').includes(q));
+    list = list.filter(x => (x.borrower.name||'').toLowerCase().includes(q) || (x.borrower.area_route||'').toLowerCase().includes(q) || (x.borrower.phone||'').includes(q));
   }
-  loans.sort((a,b) => pendingSort === 'overdue' ? loanStats(b).overdue - loanStats(a).overdue
-    : pendingSort === 'balance' ? loanStats(b).balance - loanStats(a).balance
-    : pendingSort === 'route' ? (a.area||'').localeCompare(b.area||'')
-    : (a.borrower_name||'').localeCompare(b.borrower_name||''));
+  list.sort((a,b) => pendingSort === 'overdue' ? b.stats.overdue - a.stats.overdue
+    : pendingSort === 'balance' ? b.stats.balance - a.stats.balance
+    : pendingSort === 'route' ? (a.borrower.area_route||'').localeCompare(b.borrower.area_route||'')
+    : (a.borrower.name||'').localeCompare(b.borrower.name||''));
 
   const el = document.getElementById('pendingList');
-  if (!loans.length){
+  if (!list.length){
     el.innerHTML = `<div class="empty"><div class="ico">🔍</div><div>${esc(t('emptyNoResults'))}</div><div style="font-size:13px;margin-top:6px">${esc(t('emptyNoResultsSub'))}</div></div>`;
     return;
   }
-  el.innerHTML = loans.map(loan => {
-    const st = loanStats(loan), status = loanStatus(loan);
-    return `<div class="lcard" data-loan="${loan.id}">
+  el.innerHTML = list.map(({ borrower: b, stats: st }) => `
+    <div class="lcard ${st.overdue > 0.5 ? 'overdue' : ''}" data-borrower="${b.id}">
       <div class="lcard-head">
-        <div style="flex:1;min-width:0"><div class="lcard-name">${esc(loan.borrower_name||'—')}</div><div class="lcard-sub">${esc(loan.area||'—')} · ${esc(t(loan.frequency))} · ${esc(t(status))}</div></div>
-        <div class="lcard-money"><div class="bal">${fmtINR(st.balance)}</div><div class="due">${fmtINR(st.collected)} / ${fmtINR(st.sanctioned)}</div></div>
+        <div style="flex:1;min-width:0">
+          <div class="lcard-name">${esc(b.name||'—')}</div>
+          <div class="lcard-sub">${esc(b.area_route||'—')} · ${st.activeCount}/${st.count} ${esc(t('loansInProfile'))}</div>
+        </div>
+        <div class="lcard-money"><div class="bal">${fmtINR(st.balance)}</div><div class="due ${st.overdue>0.5?'od':''}">${fmtINR(st.overdue)} ${esc(t('daysOverdue'))}</div></div>
       </div>
-      <div class="progress"><div style="width:${Math.round(st.progress*100)}%"></div></div>
+    </div>`).join('');
+}
+
+function renderBorrower(borrowerId){
+  const b = getBorrower(borrowerId);
+  if (!b){ showView('pending'); return; }
+  currentBorrowerId = borrowerId;
+  const st = borrowerStats(borrowerId);
+  const loans = activeLoans().filter(l => l.borrower_id === borrowerId);
+  const loanIds = new Set(loans.map(l => l.id));
+  const cols = activeCollections().filter(c => loanIds.has(c.loan_id)).sort((a,b) => b.date.localeCompare(a.date));
+
+  document.getElementById('borrowerContent').innerHTML = `
+    <div class="detail-header">
+      <div class="detail-name">${esc(b.name)}</div>
+      <div class="detail-meta">${esc(b.area_route||'—')} · <a href="tel:${esc(b.phone||'')}" style="color:var(--accent)">${esc(b.phone||'—')}</a> ${b.guarantor_name ? `· ${esc(t('guarantor'))}: ${esc(b.guarantor_name)}` : ''}</div>
+      <div class="stat-grid">
+        <div class="stat"><div class="l">${esc(t('sanctionedS'))}</div><div class="v">${fmtINR(st.payable)}</div></div>
+        <div class="stat"><div class="l">${esc(t('collected'))}</div><div class="v" style="color:var(--cash)">${fmtINR(st.collected)}</div></div>
+        <div class="stat"><div class="l">${esc(t('balance'))}</div><div class="v">${fmtINR(st.balance)}</div></div>
+        <div class="stat"><div class="l">${esc(t('overdueS'))}</div><div class="v" style="color:var(--danger)">${fmtINR(st.overdue)}</div></div>
+      </div>
+    </div>
+    <div class="action-row">
+      <button class="action-btn" id="borrowerAddLoan">＋ ${esc(t('createLoan'))}</button>
+      <button class="action-btn" id="borrowerWaAll">${esc(t('whatsappAll'))}</button>
+    </div>
+    <div class="section">
+      <h3>${esc(t('loansInProfile'))} (${loans.length})</h3>
+      ${loans.map(l => {
+        const ls = loanStats(l);
+        return `<div class="lcard" data-loan="${l.id}" style="margin-bottom:10px">
+          <div class="lcard-head">
+            <div><div class="lcard-name">${esc(l.loan_type||'installment')} · ${esc(l.interest_mode||'none')}</div><div class="lcard-sub">${esc(l.start_date||l.created_at)} → ${esc(l.end_date||'—')} · ${esc(l.status)}</div></div>
+            <div class="lcard-money"><div class="bal">${fmtINR(ls.balance)}</div><div class="due">${fmtINR(ls.collected)} / ${fmtINR(ls.totalPayable)}</div></div>
+          </div>
+        </div>`;
+      }).join('')}
+    </div>
+    <div class="section">
+      <h3>${esc(t('history'))}</h3>
+      <table class="history-table"><thead><tr><th>${esc(t('date'))}</th><th>${esc(t('allocation'))}</th><th style="text-align:right">${esc(t('amount'))}</th></tr></thead><tbody>
+        ${cols.length ? cols.map(c => `<tr><td>${esc(c.date)}</td><td>${esc(c.allocation||'installment')} (${esc(c.type)})</td><td class="amt ${esc(c.type)}">${fmtINR(c.amount)}</td></tr>`).join('') : `<tr><td colspan="3" style="text-align:center;color:var(--text-muted)">—</td></tr>`}
+      </tbody></table>
     </div>`;
-  }).join('');
+  document.getElementById('borrowerAddLoan').onclick = () => {
+    showView('new');
+    const sel = document.getElementById('existingBorrowerSelect');
+    sel.value = borrowerId;
+    sel.dispatchEvent(new Event('change'));
+  };
+  document.getElementById('borrowerWaAll').onclick = () => sendBorrowerWhatsapp(borrowerId);
+  document.querySelectorAll('#borrowerContent [data-loan]').forEach(el => el.onclick = () => { renderDetail(el.dataset.loan); showView('detail'); });
 }
 
 function renderDetail(loanId){
   const loan = getLoan(loanId);
   if (!loan){ showView('routes'); return; }
   currentLoanId = loanId;
+  const b = getBorrower(loan.borrower_id);
+  const toBBtn = document.getElementById('detailToBorrower');
+  toBBtn.textContent = `${t('openProfile')}: ${b ? b.name : loan.borrower_name}`;
+  toBBtn.onclick = () => { renderBorrower(loan.borrower_id); showView('borrower'); };
+
   const st = loanStats(loan), collections = getCollections(loanId);
   const histRows = collections.length ? collections.slice().reverse().map(c => {
     const isSun = new Date(c.date + 'T00:00:00').getDay() === 0;
-    const typeLabel = c.type === 'cash' ? t('cash') : c.type === 'upi' ? t('upi') : t('penalty');
-    return `<tr class="${isSun?'sunday':''}"><td>${esc(c.date)}${isSun?' ☀':''}</td><td>${esc(typeLabel)}</td><td class="amt ${esc(c.type)}">${fmtINR(c.amount)}</td></tr>`;
+    return `<tr class="${isSun?'sunday':''}"><td>${esc(c.date)}${isSun?' ☀':''}</td><td>${esc(c.allocation||'installment')} · ${esc(c.type)}</td><td class="amt ${esc(c.type)}">${fmtINR(c.amount)}</td></tr>`;
   }).join('') : `<tr><td colspan="3" style="text-align:center;color:var(--text-muted);padding:20px">—</td></tr>`;
 
   document.getElementById('detailContent').innerHTML = `
     <div class="detail-header">
       <div class="detail-name">${esc(loan.borrower_name||'—')}</div>
-      <div class="detail-meta">${esc(loan.area||'—')} · ${esc(loan.phone||'—')} ${loan.guarantor ? `· ${esc(t('guarantor'))}: ${esc(loan.guarantor)}` : ''}</div>
+      <div class="detail-meta">${esc(loan.loan_type||'installment')} · ${esc(loan.interest_mode||'none')} · ${esc(loan.start_date||loan.created_at)} → ${esc(loan.end_date||'—')}</div>
       <div class="stat-grid">
-        <div class="stat"><div class="l">${esc(t('sanctionedS'))}</div><div class="v">${fmtINR(st.sanctioned)}</div></div>
+        <div class="stat"><div class="l">${esc(t('sanctionedS'))}</div><div class="v">${fmtINR(st.totalPayable)}</div></div>
         <div class="stat"><div class="l">${esc(t('collected'))}</div><div class="v" style="color:var(--cash)">${fmtINR(st.collected)}</div></div>
         <div class="stat"><div class="l">${esc(t('balance'))}</div><div class="v">${fmtINR(st.balance)}</div></div>
         <div class="stat"><div class="l">${esc(t('overdueS'))}</div><div class="v" style="color:var(--danger)">${fmtINR(st.overdue)}</div></div>
       </div>
       <div class="progress" style="margin-top:12px"><div style="width:${Math.round(st.progress*100)}%"></div></div>
-      <div style="font-size:11px;color:var(--text-dim);margin-top:5px">${esc(t('progressLbl'))}: ${Math.round(st.progress*100)}%</div>
     </div>
     <div class="action-row">
       <button class="action-btn" id="detailPay">${esc(t('addCash'))} / ${esc(t('addUpi'))}</button>
@@ -673,7 +1021,7 @@ function renderDetail(loanId){
     </div>
     <div class="section">
       <h3>${esc(t('history'))}</h3>
-      <table class="history-table"><thead><tr><th>${esc(t('date'))}</th><th>${esc(t('type'))}</th><th style="text-align:right">${esc(t('amount'))}</th></tr></thead><tbody>${histRows}</tbody></table>
+      <table class="history-table"><thead><tr><th>${esc(t('date'))}</th><th>${esc(t('allocation'))}</th><th style="text-align:right">${esc(t('amount'))}</th></tr></thead><tbody>${histRows}</tbody></table>
     </div>`;
   document.getElementById('detailPay').onclick = () => openAmountSheet(loanId, 'cash');
   document.getElementById('detailRollover').onclick = () => openRollover(loanId);
@@ -688,6 +1036,7 @@ function openAmountSheet(loanId, type){
   currentAmountCtx = { loanId, type };
   const st = loanStats(loan);
   document.getElementById('amountTitle').textContent = type === 'cash' ? t('addCash') : type === 'upi' ? t('addUpi') : t('addPenalty');
+  document.getElementById('amountAlloc').value = type === 'penalty' ? 'penalty' : (loan.loan_type === 'interest_only' ? 'interest' : 'installment');
   const instSize = Math.round(st.instSize) || 100;
   document.getElementById('amountInput').value = type === 'penalty' ? (loan.per_miss_penalty || '') : instSize;
   document.getElementById('amountChips').innerHTML = [instSize, 500, 1000, 2000].map(v => `<button class="qa-btn" data-qa="${v}">${fmtINR(v)}</button>`).join('');
@@ -698,48 +1047,52 @@ document.getElementById('amountSave').onclick = () => {
   const amt = Number(document.getElementById('amountInput').value);
   if (!amt || amt <= 0){ toast(t('invalidAmount')); return; }
   const { loanId, type } = currentAmountCtx;
-  state.collections.push({ id: uid(), loan_id: loanId, amount: amt, type, date: todayISO(), note: '', updated_at: new Date().toISOString() });
+  const allocation = document.getElementById('amountAlloc').value;
+  state.collections.push({ id: uid(), loan_id: loanId, amount: amt, type, allocation, date: todayISO(), note: '', updated_at: new Date().toISOString() });
   const loan = getLoan(loanId);
-  if (loan && loanStats(loan).balance <= 0.5){ loan.status = 'closed'; loan.updated_at = new Date().toISOString(); }
+  if (loan && loan.loan_type !== 'interest_only' && loanStats(loan).balance <= 0.5){ loan.status = 'closed'; loan.updated_at = new Date().toISOString(); }
   saveState(); hideModal('amountModal'); toast(t('toastPayment')); refreshAll();
-  if (currentLoanId === loanId && document.getElementById('view-detail').classList.contains('active')) renderDetail(loanId);
 };
 document.getElementById('amountCancel').onclick = () => hideModal('amountModal');
 
-function updateNetPreview(){
-  const s = Number(document.querySelector('[name=sanctioned]').value) || 0;
-  const f = Number(document.querySelector('[name=file_charge]').value) || 0;
-  document.getElementById('netPreview').textContent = (s || f) ? fmtINR(s - f) : '—';
-}
-document.querySelectorAll('#loanForm input').forEach(inp => inp.addEventListener('input', updateNetPreview));
-
 document.getElementById('loanForm').addEventListener('submit', e => {
   e.preventDefault();
-  const fd = new FormData(e.target);
-  const data = {
-    borrower_name: (fd.get('borrower_name')||'').trim(),
-    phone: (fd.get('phone')||'').trim(),
-    area: (fd.get('area')||'').trim(),
-    guarantor: (fd.get('guarantor')||'').trim(),
-    sanctioned: Number(fd.get('sanctioned')) || 0,
-    file_charge: Number(fd.get('file_charge')) || 0,
-    frequency: fd.get('frequency') || 'daily',
-    installments_count: Number(fd.get('installments_count')) || 0,
-    per_miss_penalty: Number(fd.get('per_miss_penalty')) || 0,
-    skip_sundays: !!fd.get('skip_sundays')
+  const f = e.target;
+  const cfg = getFormConfig();
+  const name = (f.borrower_name.value||'').trim();
+  const instCount = cfg.loanType === 'interest_only' ? 1 : (Number(f.installments_count.value) || 0);
+  if (!name || !cfg.sanctioned || !instCount){ toast(t('toastError')); return; }
+  editingFormData = {
+    borrower_id: f.borrower_id.value || null,
+    borrower_name: name,
+    phone: (f.phone.value||'').trim(),
+    area: (f.area.value||'').trim(),
+    guarantor: (f.guarantor.value||'').trim(),
+    loan_type: cfg.loanType,
+    interest_mode: cfg.interestMode,
+    interest_rate_pct: cfg.interestRatePct,
+    interest_fixed_amount: cfg.interestFixedAmount,
+    interest_period: cfg.interestPeriod,
+    duration_unit: cfg.durationUnit,
+    duration_value: cfg.durationValue || instCount,
+    start_date: cfg.startDate,
+    end_date: cfg.endDate,
+    sanctioned: cfg.sanctioned,
+    file_charge: cfg.fileCharge,
+    frequency: cfg.frequency,
+    installments_count: instCount,
+    per_miss_penalty: Number(f.per_miss_penalty.value) || 0,
+    skip_sundays: cfg.skipSundays
   };
-  if (!data.borrower_name || !data.sanctioned || !data.installments_count){ toast(t('toastError')); return; }
-  editingFormData = data;
-  const net = data.sanctioned - data.file_charge;
+  const net = cfg.sanctioned - cfg.fileCharge;
+  const totalInt = computeTotalInterest(editingFormData);
   document.getElementById('confirmBody').innerHTML = `
-    <div class="confirm-row"><span class="k">${esc(t('borrowerName'))}</span><span class="v">${esc(data.borrower_name)}</span></div>
-    <div class="confirm-row"><span class="k">${esc(t('phone'))}</span><span class="v">${esc(data.phone||'—')}</span></div>
-    <div class="confirm-row"><span class="k">${esc(t('area'))}</span><span class="v">${esc(data.area||'—')}</span></div>
-    <div class="confirm-row"><span class="k">${esc(t('guarantor'))}</span><span class="v">${esc(data.guarantor||'—')}</span></div>
-    <div class="confirm-row"><span class="k">${esc(t('sanctioned'))}</span><span class="v">${fmtINR(data.sanctioned)}</span></div>
-    <div class="confirm-row"><span class="k">${esc(t('fileCharge'))}</span><span class="v">${fmtINR(data.file_charge)}</span></div>
-    <div class="confirm-row"><span class="k">${esc(t('frequency'))}</span><span class="v">${esc(t(data.frequency))}</span></div>
-    <div class="confirm-row"><span class="k">${esc(t('duration'))}</span><span class="v">${data.installments_count}</span></div>
+    <div class="confirm-row"><span class="k">${esc(t('borrowerName'))}</span><span class="v">${esc(name)}</span></div>
+    <div class="confirm-row"><span class="k">${esc(t('loanType'))}</span><span class="v">${esc(editingFormData.loan_type)}</span></div>
+    <div class="confirm-row"><span class="k">${esc(t('sanctioned'))}</span><span class="v">${fmtINR(cfg.sanctioned)}</span></div>
+    <div class="confirm-row"><span class="k">${esc(t('fileCharge'))}</span><span class="v">${fmtINR(cfg.fileCharge)}</span></div>
+    <div class="confirm-row"><span class="k">${esc(t('interestMode'))}</span><span class="v">${esc(cfg.interestMode)} (${fmtINR(totalInt)})</span></div>
+    <div class="confirm-row"><span class="k">${esc(t('startDate'))} → ${esc(t('endDate'))}</span><span class="v">${esc(cfg.startDate)} → ${esc(cfg.endDate)}</span></div>
     <div class="confirm-row" style="border-top:2px solid var(--accent);margin-top:10px;padding-top:12px">
       <span class="k">${esc(t('netCashHandover'))}</span><span class="v" style="color:var(--accent);font-size:18px">${fmtINR(net)}</span>
     </div>`;
@@ -748,8 +1101,24 @@ document.getElementById('loanForm').addEventListener('submit', e => {
 document.getElementById('confirmEdit').onclick = () => hideModal('confirmModal');
 document.getElementById('confirmSave').onclick = () => {
   if (!editingFormData) return;
-  state.loans.push({ id: uid(), ...editingFormData, rebate_discount: 0, created_at: todayISO(), status: 'active', refinanced_from_id: null, updated_at: new Date().toISOString() });
-  editingFormData = null; saveState(); hideModal('confirmModal'); document.getElementById('loanForm').reset(); updateNetPreview(); nextAreaList();
+  const d = editingFormData;
+  let borrower = d.borrower_id ? getBorrower(d.borrower_id) : null;
+  if (!borrower){
+    borrower = { id: uid(), name: d.borrower_name, phone: d.phone, area_route: d.area, guarantor_name: d.guarantor, notes: '', risk_flag: false, created_at: d.start_date, updated_at: new Date().toISOString() };
+    state.borrowers.push(borrower);
+  }
+  const nowIso = new Date().toISOString();
+  state.loans.push({
+    id: uid(), borrower_id: borrower.id, borrower_name: borrower.name, phone: borrower.phone, area: borrower.area_route, guarantor: borrower.guarantor_name,
+    loan_type: d.loan_type, interest_mode: d.interest_mode, interest_rate_pct: d.interest_rate_pct, interest_fixed_amount: d.interest_fixed_amount,
+    interest_period: d.interest_period, duration_unit: d.duration_unit, duration_value: d.duration_value,
+    start_date: d.start_date, end_date: d.end_date, created_at: d.start_date,
+    sanctioned: d.sanctioned, file_charge: d.file_charge, rebate_discount: 0,
+    frequency: d.frequency, installments_count: d.installments_count, per_miss_penalty: d.per_miss_penalty,
+    skip_sundays: d.skip_sundays, status: 'active', refinanced_from_id: null, updated_at: nowIso
+  });
+  editingFormData = null; saveState(); hideModal('confirmModal'); document.getElementById('loanForm').reset();
+  toggleLoanFormSections(); syncScheduleFields(); nextAreaList();
   toast(t('toastLoanCreated')); refreshAll(); showView('routes');
 };
 
@@ -765,7 +1134,7 @@ function openRollover(loanId){
     <div class="form-row" style="margin-top:12px"><label>${esc(t('newSanctioned'))}</label><input id="rvSanctioned" type="number" inputmode="decimal"></div>
     <div class="form-row"><label>${esc(t('newFileCharge'))}</label><input id="rvFileCharge" type="number" inputmode="decimal"></div>
     <div class="form-row"><label>${esc(t('newDuration'))}</label><input id="rvDuration" type="number" inputmode="numeric"></div>
-    <div class="form-row"><label>${esc(t('newFrequency'))}</label><select id="rvFrequency"><option value="daily">${esc(t('daily'))}</option><option value="weekly">${esc(t('weekly'))}</option><option value="monthly">${esc(t('monthly'))}</option></select></div>
+    <div class="form-row"><label>${esc(t('newFrequency'))}</label><select id="rvFrequency"><option value="daily">${esc(t('perDay'))}</option><option value="weekly">${esc(t('perWeek'))}</option><option value="monthly">${esc(t('perMonth'))}</option></select></div>
     <div class="preview"><div><div class="lbl">${esc(t('netCashNew'))}</div><div class="val" id="rvNet">—</div><div class="warn" id="rvWarn"></div></div></div>`;
   const upd = () => {
     const s = Number(document.getElementById('rvSanctioned').value) || 0;
@@ -789,14 +1158,7 @@ function openRebate(loanId){
     <p style="font-size:12px;color:var(--text-dim);margin:0 0 12px">${esc(t('rebateDesc'))}</p>
     <div class="confirm-row"><span class="k">${esc(t('balance'))}</span><span class="v">${fmtINR(st.balance)}</span></div>
     <div class="form-row" style="margin-top:12px"><label>${esc(t('discount'))}</label><input id="rbDiscount" type="number" inputmode="decimal"></div>
-    <div class="form-row"><label>${esc(t('finalPayment'))}</label><input id="rbPayment" type="number" inputmode="decimal"></div>
-    <div class="confirm-row" style="border-top:2px solid var(--accent);margin-top:10px;padding-top:12px"><span class="k">${esc(t('totalSettle'))}</span><span class="v" id="rbTotal">—</span></div>`;
-  const upd = () => {
-    const d = Number(document.getElementById('rbDiscount').value) || 0;
-    const p = Number(document.getElementById('rbPayment').value) || 0;
-    document.getElementById('rbTotal').textContent = `${fmtINR(d + p)} / ${fmtINR(st.balance)}`;
-  };
-  ['rbDiscount','rbPayment'].forEach(id => document.getElementById(id).addEventListener('input', upd));
+    <div class="form-row"><label>${esc(t('finalPayment'))}</label><input id="rbPayment" type="number" inputmode="decimal"></div>`;
   document.getElementById('actionSave').textContent = t('confirmClose');
   showModal('actionModal');
 }
@@ -816,14 +1178,17 @@ document.getElementById('actionSave').onclick = () => {
     const newFrequency = document.getElementById('rvFrequency').value;
     if (!newSanctioned || !newDuration){ toast(t('toastError')); return; }
     loan.status = 'closed'; loan.updated_at = nowIso;
+    const unit = newFrequency === 'weekly' ? 'weeks' : newFrequency === 'monthly' ? 'months' : 'days';
     const newLoan = {
-      id: uid(), borrower_name: loan.borrower_name, phone: loan.phone, area: loan.area, guarantor: loan.guarantor,
+      id: uid(), borrower_id: loan.borrower_id, borrower_name: loan.borrower_name, phone: loan.phone, area: loan.area, guarantor: loan.guarantor,
+      loan_type: 'installment', interest_mode: 'none', interest_rate_pct: 0, interest_fixed_amount: 0, interest_period: 'month',
+      duration_unit: unit, duration_value: newDuration, start_date: todayISO(), end_date: computeEndDate(todayISO(), unit, newDuration),
       sanctioned: newSanctioned, file_charge: newFileCharge, rebate_discount: 0,
       frequency: newFrequency, installments_count: newDuration, per_miss_penalty: loan.per_miss_penalty || 0,
       skip_sundays: !!loan.skip_sundays, created_at: todayISO(), status: 'active', refinanced_from_id: loanId, updated_at: nowIso
     };
     if (st.balance > 0){
-      state.collections.push({ id: uid(), loan_id: loanId, amount: st.balance, type: 'cash', date: todayISO(), note: `rollover_to:${newLoan.id}`, updated_at: nowIso });
+      state.collections.push({ id: uid(), loan_id: loanId, amount: st.balance, type: 'cash', allocation: 'principal', date: todayISO(), note: `rollover_to:${newLoan.id}`, updated_at: nowIso });
     }
     state.loans.push(newLoan);
     saveState(); hideModal('actionModal'); toast(t('toastRolloverDone')); refreshAll(); renderDetail(newLoan.id);
@@ -832,7 +1197,7 @@ document.getElementById('actionSave').onclick = () => {
   if (kind === 'rebate'){
     const discount = Number(document.getElementById('rbDiscount').value) || 0;
     const payment = Number(document.getElementById('rbPayment').value) || 0;
-    if (payment > 0) state.collections.push({ id: uid(), loan_id: loanId, amount: payment, type: 'cash', date: todayISO(), note: 'rebate_close', updated_at: nowIso });
+    if (payment > 0) state.collections.push({ id: uid(), loan_id: loanId, amount: payment, type: 'cash', allocation: 'principal', date: todayISO(), note: 'rebate_close', updated_at: nowIso });
     loan.rebate_discount = (Number(loan.rebate_discount) || 0) + discount;
     loan.status = 'closed'; loan.updated_at = nowIso;
     saveState(); hideModal('actionModal'); toast(t('toastRebateDone')); refreshAll(); renderDetail(loanId);
@@ -840,15 +1205,23 @@ document.getElementById('actionSave').onclick = () => {
 };
 document.getElementById('actionCancel').onclick = () => hideModal('actionModal');
 
+function openWaUrl(phone, msg){
+  const digits = (phone||'').replace(/\D/g,'').replace(/^0+/,'').replace(/^91(?=\d{10}$)/,'');
+  window.open(digits ? `https://wa.me/91${digits}?text=${encodeURIComponent(msg)}` : `https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
+}
 function sendWhatsapp(loanId){
   const loan = getLoan(loanId); if (!loan) return;
   const st = loanStats(loan);
-  const dateStr = new Date().toLocaleDateString(LANG === 'hi' ? 'hi-IN' : 'en-IN', { day:'numeric', month:'short', year:'numeric' });
-  const msg = LANG === 'hi'
-    ? `*वसूली*\nकर्ज़दार: ${loan.borrower_name}\nस्वीकृत: ₹${st.sanctioned}\nजमा: ₹${st.collected}\nबकाया: ₹${st.balance}\nतारीख: ${dateStr}`
-    : `*Vasool*\nBorrower: ${loan.borrower_name}\nSanctioned: ₹${st.sanctioned}\nCollected: ₹${st.collected}\nBalance: ₹${st.balance}\nDate: ${dateStr}`;
-  const digits = (loan.phone||'').replace(/\D/g,'').replace(/^0+/,'').replace(/^91(?=\d{10}$)/,'');
-  window.open(digits ? `https://wa.me/91${digits}?text=${encodeURIComponent(msg)}` : `https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
+  const msg = `*Vasool*\nBorrower: ${loan.borrower_name}\nType: ${loan.loan_type}\nPayable: ₹${Math.round(st.totalPayable)}\nCollected: ₹${Math.round(st.collected)}\nBalance: ₹${Math.round(st.balance)}\nDate: ${todayISO()}`;
+  openWaUrl(loan.phone, msg);
+}
+function sendBorrowerWhatsapp(borrowerId){
+  const b = getBorrower(borrowerId); if (!b) return;
+  const loans = activeLoans().filter(l => l.borrower_id === borrowerId);
+  const st = borrowerStats(borrowerId);
+  const lines = loans.map(l => `- ${l.loan_type}: Bal ₹${Math.round(loanStats(l).balance)} (${l.status})`);
+  const msg = `*Vasool Statement*\n${b.name}\n${lines.join('\n')}\nTotal Balance: ₹${Math.round(st.balance)}\nDate: ${todayISO()}`;
+  openWaUrl(b.phone, msg);
 }
 
 function download(filename, content, mime){
@@ -868,7 +1241,10 @@ document.getElementById('importJsonFile').onchange = e => {
       const parsed = JSON.parse(reader.result);
       if (!Array.isArray(parsed.loans) || !Array.isArray(parsed.collections)) throw new Error('Invalid');
       if (!confirm('Replace current data with imported backup?')) return;
-      state.loans = parsed.loans; state.collections = parsed.collections;
+      state.borrowers = Array.isArray(parsed.borrowers) ? parsed.borrowers : [];
+      state.loans = parsed.loans;
+      state.collections = parsed.collections;
+      migrateBorrowers(state);
       saveState(); refreshAll(); toast(t('toastImportDone'));
     } catch { toast(t('toastError')); }
   };
@@ -877,121 +1253,23 @@ document.getElementById('importJsonFile').onchange = e => {
 
 const csvEscape = v => /[",\r\n]/.test(String(v ?? '')) ? `"${String(v ?? '').replace(/"/g,'""')}"` : String(v ?? '');
 const toCSV = rows => rows.map(r => r.map(csvEscape).join(',')).join('\r\n') + '\r\n';
-function parseCSV(text){
-  const rows = []; let row = [], field = '', inQ = false;
-  for (let i = 0; i < text.length; i++){
-    const ch = text[i];
-    if (inQ){ if (ch === '"' && text[i+1] === '"'){ field += '"'; i++; } else if (ch === '"') inQ = false; else field += ch; }
-    else if (ch === '"') inQ = true;
-    else if (ch === ','){ row.push(field); field = ''; }
-    else if (ch === '\n'){ row.push(field); rows.push(row); row = []; field = ''; }
-    else if (ch !== '\r') field += ch;
-  }
-  if (field || row.length){ row.push(field); rows.push(row); }
-  return rows.filter(r => r.some(c => c !== ''));
-}
-const LOAN_ALIASES = {
-  id:['id','loan_id'], borrower_name:['borrower_name','name','borrower','party'], phone:['phone','mobile'],
-  area:['area','route','area_route'], guarantor:['guarantor'], sanctioned:['sanctioned','amount','principal_sanctioned'],
-  file_charge:['file_charge','advance','advance_interest'], frequency:['frequency','freq'],
-  installments_count:['installments_count','installments','total_installments'], per_miss_penalty:['per_miss_penalty','penalty'],
-  skip_sundays:['skip_sundays','skip_sunday'], created_at:['created_at','date','start_date'], rebate_discount:['rebate_discount','discount'], status:['status']
-};
-const COLL_ALIASES = {
-  id:['id','collection_id'], loan_id:['loan_id','loanid'], borrower_name:['borrower_name','name'],
-  amount:['amount','amt'], type:['type','mode','entry_type'], date:['date','collected_date'], note:['note','remark']
-};
-function mapRow(header, values, aliases){
-  const out = {};
-  for (const [k, keys] of Object.entries(aliases)){
-    const idx = header.findIndex(h => keys.includes(h.toLowerCase().trim()));
-    if (idx >= 0) out[k] = values[idx];
-  }
-  return out;
-}
-
 function exportLoansCsv(){
-  const rows = [['loan_id','borrower_name','phone','area','guarantor','sanctioned','file_charge','rebate_discount','frequency','installments_count','skip_sundays','per_miss_penalty','created_at','status']];
-  state.loans.forEach(l => rows.push([l.id,l.borrower_name||'',l.phone||'',l.area||'',l.guarantor||'',l.sanctioned||0,l.file_charge||0,l.rebate_discount||0,l.frequency||'daily',l.installments_count||0,l.skip_sundays?1:0,l.per_miss_penalty||0,l.created_at||'',l.status||'active']));
+  const rows = [['loan_id','borrower_id','borrower_name','phone','area','loan_type','interest_mode','interest_rate_pct','interest_fixed_amount','interest_period','start_date','end_date','sanctioned','file_charge','rebate_discount','frequency','installments_count','status']];
+  activeLoans().forEach(l => rows.push([l.id,l.borrower_id||'',l.borrower_name||'',l.phone||'',l.area||'',l.loan_type||'installment',l.interest_mode||'none',l.interest_rate_pct||0,l.interest_fixed_amount||0,l.interest_period||'month',l.start_date||l.created_at||'',l.end_date||'',l.sanctioned||0,l.file_charge||0,l.rebate_discount||0,l.frequency||'daily',l.installments_count||0,l.status||'active']));
   download(`vasool-loans-${todayISO()}.csv`, toCSV(rows), 'text/csv'); toast(t('toastExportDone'));
 }
 function exportCollCsv(){
-  const rows = [['id','loan_id','borrower_name','amount','type','date','note']];
-  state.collections.forEach(c => { const l = getLoan(c.loan_id); rows.push([c.id,c.loan_id,l?l.borrower_name:'',c.amount||0,c.type||'cash',c.date||'',c.note||'']); });
+  const rows = [['id','loan_id','amount','type','allocation','date','note']];
+  activeCollections().forEach(c => rows.push([c.id,c.loan_id,c.amount||0,c.type||'cash',c.allocation||'installment',c.date||'',c.note||'']));
   download(`vasool-collections-${todayISO()}.csv`, toCSV(rows), 'text/csv'); toast(t('toastExportDone'));
 }
 document.getElementById('exportLoansCsvBtn').onclick = exportLoansCsv;
 document.getElementById('exportCollCsvBtn').onclick = exportCollCsv;
-document.getElementById('importLoansCsvBtn').onclick = () => document.getElementById('importLoansCsvFile').click();
-document.getElementById('importCollCsvBtn').onclick = () => document.getElementById('importCollCsvFile').click();
-
-document.getElementById('importLoansCsvFile').onchange = e => {
-  const file = e.target.files[0]; if (!file) return;
-  const reader = new FileReader();
-  reader.onload = () => {
-    const parsed = parseCSV(reader.result);
-    if (parsed.length < 2){ toast(t('toastError')); return; }
-    const header = parsed[0].map(h => h.trim());
-    let added = 0, skipped = 0, failed = 0;
-    const existingIds = new Set(state.loans.map(l => l.id));
-    for (let i = 1; i < parsed.length; i++){
-      const c = mapRow(header, parsed[i], LOAN_ALIASES);
-      if (!c.borrower_name || !Number(c.sanctioned)){ failed++; continue; }
-      const id = (c.id||'').trim();
-      if (id && existingIds.has(id)){ skipped++; continue; }
-      const loan = {
-        id: id || uid(), borrower_name: c.borrower_name.trim(), phone: (c.phone||'').trim(), area: (c.area||'').trim(),
-        guarantor: (c.guarantor||'').trim(), sanctioned: Number(c.sanctioned)||0, file_charge: Number(c.file_charge)||0,
-        rebate_discount: Number(c.rebate_discount)||0, frequency: (c.frequency||'daily').toLowerCase(),
-        installments_count: Number(c.installments_count)||1, skip_sundays: /^(1|true|yes)$/i.test(String(c.skip_sundays||'')),
-        per_miss_penalty: Number(c.per_miss_penalty)||0, created_at: (c.created_at||todayISO()).slice(0,10),
-        status: (c.status||'active').toLowerCase(), refinanced_from_id: null, updated_at: new Date().toISOString()
-      };
-      state.loans.push(loan); existingIds.add(loan.id); added++;
-    }
-    saveState(); refreshAll(); showSummary({ total: parsed.length-1, added, skipped, failed });
-  };
-  reader.readAsText(file); e.target.value = '';
-};
-
-document.getElementById('importCollCsvFile').onchange = e => {
-  const file = e.target.files[0]; if (!file) return;
-  const reader = new FileReader();
-  reader.onload = () => {
-    const parsed = parseCSV(reader.result);
-    if (parsed.length < 2){ toast(t('toastError')); return; }
-    const header = parsed[0].map(h => h.trim());
-    let added = 0, skipped = 0, failed = 0;
-    const existingIds = new Set(state.collections.map(c => c.id));
-    for (let i = 1; i < parsed.length; i++){
-      const c = mapRow(header, parsed[i], COLL_ALIASES);
-      const amt = Number(c.amount)||0;
-      if (!amt){ failed++; continue; }
-      const id = (c.id||'').trim();
-      if (id && existingIds.has(id)){ skipped++; continue; }
-      let loan = c.loan_id ? getLoan(c.loan_id.trim()) : null;
-      if (!loan && c.borrower_name){
-        const matches = state.loans.filter(l => (l.borrower_name||'').toLowerCase() === c.borrower_name.toLowerCase());
-        if (matches.length === 1) loan = matches[0];
-      }
-      if (!loan){ failed++; continue; }
-      const coll = { id: id || uid(), loan_id: loan.id, amount: amt, type: (c.type||'cash').toLowerCase(), date: (c.date||todayISO()).slice(0,10), note: c.note||'csv_import', updated_at: new Date().toISOString() };
-      state.collections.push(coll); existingIds.add(coll.id); added++;
-    }
-    saveState(); refreshAll(); showSummary({ total: parsed.length-1, added, skipped, failed });
-  };
-  reader.readAsText(file); e.target.value = '';
-};
-
-document.getElementById('templateLoansBtn').onclick = () => download('loans-template.csv', toCSV([['loan_id','borrower_name','phone','area','guarantor','sanctioned','file_charge','rebate_discount','frequency','installments_count','skip_sundays','per_miss_penalty','created_at','status'],['','Ramesh Kumar','9876543210','Sector 5','Suresh','10000','2000','0','daily','100','1','20',todayISO(),'active']]), 'text/csv');
-document.getElementById('templateCollBtn').onclick = () => download('collections-template.csv', toCSV([['id','loan_id','borrower_name','amount','type','date','note'],['','','Ramesh Kumar','100','cash',todayISO(),'']]), 'text/csv');
+document.getElementById('templateLoansBtn').onclick = () => download('loans-template.csv', toCSV([['loan_id','borrower_id','borrower_name','phone','area','loan_type','interest_mode','interest_rate_pct','interest_fixed_amount','interest_period','start_date','end_date','sanctioned','file_charge','rebate_discount','frequency','installments_count','status']]), 'text/csv');
+document.getElementById('templateCollBtn').onclick = () => download('collections-template.csv', toCSV([['id','loan_id','amount','type','allocation','date','note']]), 'text/csv');
 
 function showSummary(s){
-  document.getElementById('summaryBody').innerHTML = `
-    <div class="confirm-row"><span class="k">${esc(t('rowsTotal'))}</span><span class="v">${s.total}</span></div>
-    <div class="confirm-row"><span class="k">${esc(t('rowsAdded'))}</span><span class="v" style="color:var(--cash)">${s.added}</span></div>
-    <div class="confirm-row"><span class="k">${esc(t('rowsSkipped'))}</span><span class="v">${s.skipped}</span></div>
-    <div class="confirm-row"><span class="k">${esc(t('rowsFailed'))}</span><span class="v" style="color:var(--danger)">${s.failed}</span></div>`;
+  document.getElementById('summaryBody').innerHTML = `<div class="confirm-row"><span class="k">${esc(t('rowsTotal'))}</span><span class="v">${s.total}</span></div><div class="confirm-row"><span class="k">${esc(t('rowsAdded'))}</span><span class="v">${s.added}</span></div>`;
   showModal('summaryModal');
 }
 document.getElementById('summaryClose').onclick = () => hideModal('summaryModal');
@@ -1002,13 +1280,10 @@ async function sha256(str){
 }
 function showLock(){
   const ls = document.getElementById('lockScreen');
-  ls.classList.remove('hidden');
-  document.getElementById('app').style.display = 'none';
+  ls.classList.remove('hidden'); document.getElementById('app').style.display = 'none';
   document.getElementById('lockTitle').textContent = state.pinHash ? t('unlockPrompt') : t('setPinPrompt');
   document.getElementById('pinSubmit').textContent = state.pinHash ? t('unlock') : t('save');
-  const skip = document.getElementById('skipPin');
-  skip.style.display = state.pinHash ? 'none' : 'block';
-  skip.textContent = t('skipPin');
+  const skip = document.getElementById('skipPin'); skip.style.display = state.pinHash ? 'none' : 'block'; skip.textContent = t('skipPin');
   document.getElementById('pinInput').value = '';
   setTimeout(() => document.getElementById('pinInput').focus(), 80);
 }
@@ -1048,13 +1323,13 @@ function applyI18n(){
   document.querySelectorAll('[data-i18n-ph]').forEach(el => { el.placeholder = t(el.dataset.i18nPh); });
 }
 document.getElementById('wipeBtn').onclick = () => {
-  if (!confirm('Delete ALL loans and collections?')) return;
+  if (!confirm('Delete ALL borrowers, loans, and collections?')) return;
   const pin = state.pinHash, sb = state.supabase;
   state = { ...defaultState(), pinHash: pin, supabase: sb };
   saveState(); refreshAll(); toast(t('toastImportDone'));
 };
 
-/* Supabase Sync mapped to SQL schema */
+/* Supabase Sync */
 document.getElementById('sbSaveBtn').onclick = () => {
   state.supabase.url = document.getElementById('sbUrl').value.trim().replace(/\/+$/,'');
   state.supabase.key = document.getElementById('sbKey').value.trim();
@@ -1084,51 +1359,33 @@ async function sbReq(path, method, body, prefer){
 function ensureUuidIds(){
   const idMap = new Map();
   let changed = false;
+  state.borrowers.forEach(b => { if (!UUID_RE.test(b.id)){ const n = uid(); idMap.set(b.id, n); b.id = n; changed = true; } });
   state.loans.forEach(l => {
-    if (!UUID_RE.test(l.id)){
-      const nextId = uid();
-      idMap.set(l.id, nextId);
-      l.id = nextId;
-      changed = true;
-    }
-  });
-  state.loans.forEach(l => {
-    if (l.refinanced_from_id && idMap.has(l.refinanced_from_id)){
-      l.refinanced_from_id = idMap.get(l.refinanced_from_id);
-      changed = true;
-    } else if (l.refinanced_from_id && !UUID_RE.test(l.refinanced_from_id)){
-      l.refinanced_from_id = null;
-      changed = true;
-    }
+    if (!UUID_RE.test(l.id)){ const n = uid(); idMap.set(l.id, n); l.id = n; changed = true; }
+    if (l.borrower_id && idMap.has(l.borrower_id)){ l.borrower_id = idMap.get(l.borrower_id); changed = true; }
+    if (l.refinanced_from_id && idMap.has(l.refinanced_from_id)){ l.refinanced_from_id = idMap.get(l.refinanced_from_id); changed = true; }
+    else if (l.refinanced_from_id && !UUID_RE.test(l.refinanced_from_id)){ l.refinanced_from_id = null; changed = true; }
   });
   state.collections.forEach(c => {
-    if (!UUID_RE.test(c.id)){
-      c.id = uid();
-      changed = true;
-    }
-    if (idMap.has(c.loan_id)){
-      c.loan_id = idMap.get(c.loan_id);
-      changed = true;
-    }
+    if (!UUID_RE.test(c.id)){ c.id = uid(); changed = true; }
+    if (idMap.has(c.loan_id)){ c.loan_id = idMap.get(c.loan_id); changed = true; }
   });
   if (changed) saveState();
 }
 function toRemoteLoan(l, uidVal){
   return {
-    id:l.id, owner_id:uidVal, borrower_name:l.borrower_name, phone:l.phone||null, area_route:l.area||null, guarantor_name:l.guarantor||null,
+    id:l.id, owner_id:uidVal, borrower_id:UUID_RE.test(l.borrower_id||'')?l.borrower_id:null,
+    borrower_name:l.borrower_name, phone:l.phone||null, area_route:l.area||null, guarantor_name:l.guarantor||null,
+    loan_type:l.loan_type||'installment', interest_mode:l.interest_mode||'none',
+    interest_rate_pct:Number(l.interest_rate_pct)||0, interest_fixed_amount:Number(l.interest_fixed_amount)||0,
+    interest_period:l.interest_period||'month', duration_unit:l.duration_unit||'days', duration_value:Number(l.duration_value)||1,
+    start_date:l.start_date||l.created_at||todayISO(), end_date:l.end_date||null,
     principal_sanctioned:l.sanctioned, advance_interest:l.file_charge||0, net_disbursed:(l.sanctioned||0)-(l.file_charge||0),
     frequency:l.frequency||'daily', installment_amount:l.installments_count?Math.round(l.sanctioned/l.installments_count):0,
-    total_installments:l.installments_count||1, start_date:l.created_at||todayISO(), skip_sundays:!!l.skip_sundays,
-    penalty_per_miss:l.per_miss_penalty||0, settlement_discount:l.rebate_discount||0, refinanced_from_id:UUID_RE.test(l.refinanced_from_id||'')?l.refinanced_from_id:null, status:l.status||'active'
-  };
-}
-function fromRemoteLoan(r){
-  return {
-    id:r.id, borrower_name:r.borrower_name, phone:r.phone||'', area:r.area_route||'', guarantor:r.guarantor_name||'',
-    sanctioned:Number(r.principal_sanctioned)||0, file_charge:Number(r.advance_interest)||0, rebate_discount:Number(r.settlement_discount)||0,
-    frequency:r.frequency||'daily', installments_count:Number(r.total_installments)||1, skip_sundays:!!r.skip_sundays,
-    per_miss_penalty:Number(r.penalty_per_miss)||0, created_at:r.start_date||todayISO(), status:r.status||'active',
-    refinanced_from_id:r.refinanced_from_id||null, updated_at:r.updated_at||''
+    total_installments:l.installments_count||1, skip_sundays:!!l.skip_sundays,
+    penalty_per_miss:l.per_miss_penalty||0, settlement_discount:l.rebate_discount||0,
+    refinanced_from_id:UUID_RE.test(l.refinanced_from_id||'')?l.refinanced_from_id:null,
+    status:l.status||'active', deleted_at:l.deleted_at||null, updated_at:l.updated_at||new Date().toISOString()
   };
 }
 async function syncNow(){
@@ -1138,17 +1395,44 @@ async function syncNow(){
     ensureUuidIds();
     const auth = await sbAuth();
     const uidVal = auth.user?.id || state.supabase.userId;
+    if (state.borrowers.length){
+      await sbReq('borrowers', 'POST', state.borrowers.map(b => ({
+        id:b.id, owner_id:uidVal, name:b.name, phone:b.phone||null, area_route:b.area_route||null,
+        guarantor_name:b.guarantor_name||null, notes:b.notes||null, risk_flag:!!b.risk_flag,
+        deleted_at:b.deleted_at||null, updated_at:b.updated_at||new Date().toISOString()
+      })), 'resolution=merge-duplicates,return=minimal');
+    }
     if (state.loans.length) await sbReq('loans', 'POST', state.loans.map(l => toRemoteLoan(l, uidVal)), 'resolution=merge-duplicates,return=minimal');
     const validLoanIds = new Set(state.loans.map(l => l.id));
     const syncColls = state.collections.filter(c => UUID_RE.test(c.loan_id) && validLoanIds.has(c.loan_id));
-    if (syncColls.length) await sbReq('collections', 'POST', syncColls.map(c => ({ id:c.id, owner_id:uidVal, loan_id:c.loan_id, entry_type:c.type==='penalty'?'penalty':'installment', amount:c.amount, mode:c.type==='upi'?'upi':'cash', collected_date:c.date })), 'resolution=merge-duplicates,return=minimal');
-    const [rLoans, rCols] = await Promise.all([sbReq('loans?select=*'), sbReq('collections?select=*')]);
+    if (syncColls.length){
+      await sbReq('collections', 'POST', syncColls.map(c => ({
+        id:c.id, owner_id:uidVal, loan_id:c.loan_id,
+        entry_type:c.type==='penalty'?'penalty':'installment', allocation:c.allocation||'installment',
+        amount:c.amount, mode:c.type==='upi'?'upi':'cash', collected_date:c.date,
+        note:c.note||null, deleted_at:c.deleted_at||null, updated_at:c.updated_at||new Date().toISOString()
+      })), 'resolution=merge-duplicates,return=minimal');
+    }
+    const [rBorrowers, rLoans, rCols] = await Promise.all([sbReq('borrowers?select=*'), sbReq('loans?select=*'), sbReq('collections?select=*')]);
+    const bm = new Map(state.borrowers.map(b => [b.id, b]));
+    rBorrowers.forEach(r => bm.set(r.id, { id:r.id, name:r.name, phone:r.phone||'', area_route:r.area_route||'', guarantor_name:r.guarantor_name||'', notes:r.notes||'', risk_flag:!!r.risk_flag, deleted_at:r.deleted_at||null, updated_at:r.updated_at||'' }));
+    state.borrowers = [...bm.values()];
     const lm = new Map(state.loans.map(l => [l.id, l]));
-    rLoans.forEach(r => lm.set(r.id, fromRemoteLoan(r)));
+    rLoans.forEach(r => lm.set(r.id, {
+      id:r.id, borrower_id:r.borrower_id||null, borrower_name:r.borrower_name, phone:r.phone||'', area:r.area_route||'', guarantor:r.guarantor_name||'',
+      loan_type:r.loan_type||'installment', interest_mode:r.interest_mode||'none', interest_rate_pct:Number(r.interest_rate_pct)||0,
+      interest_fixed_amount:Number(r.interest_fixed_amount)||0, interest_period:r.interest_period||'month', duration_unit:r.duration_unit||'days',
+      duration_value:Number(r.duration_value)||1, start_date:r.start_date||todayISO(), end_date:r.end_date||null, created_at:r.start_date||todayISO(),
+      sanctioned:Number(r.principal_sanctioned)||0, file_charge:Number(r.advance_interest)||0, rebate_discount:Number(r.settlement_discount)||0,
+      frequency:r.frequency||'daily', installments_count:Number(r.total_installments)||1, skip_sundays:!!r.skip_sundays,
+      per_miss_penalty:Number(r.penalty_per_miss)||0, status:r.status||'active', refinanced_from_id:r.refinanced_from_id||null,
+      deleted_at:r.deleted_at||null, updated_at:r.updated_at||''
+    }));
     state.loans = [...lm.values()];
     const cm = new Map(state.collections.map(c => [c.id, c]));
-    rCols.forEach(r => cm.set(r.id, { id:r.id, loan_id:r.loan_id, amount:Number(r.amount)||0, type:r.entry_type==='penalty'?'penalty':(r.mode||'cash'), date:r.collected_date, note:'supabase', updated_at:r.created_at||'' }));
+    rCols.forEach(r => cm.set(r.id, { id:r.id, loan_id:r.loan_id, amount:Number(r.amount)||0, type:r.entry_type==='penalty'?'penalty':(r.mode||'cash'), allocation:r.allocation||'installment', date:r.collected_date, note:r.note||'supabase', deleted_at:r.deleted_at||null, updated_at:r.updated_at||r.created_at||'' }));
     state.collections = [...cm.values()];
+    migrateBorrowers(state);
     state.supabase.lastSync = new Date().toISOString();
     saveState(); refreshAll(); status.textContent = '✓ ' + new Date().toLocaleString(); toast(t('toastSyncDone'));
   } catch (err){ status.textContent = '✗ ' + err.message; toast(t('toastError')); }
@@ -1168,11 +1452,12 @@ function showView(name){
   document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.view === name));
   if (name === 'routes') renderRoutes();
   else if (name === 'pending') renderPending();
-  else if (name === 'new') nextAreaList();
+  else if (name === 'new'){ nextAreaList(); toggleLoanFormSections(); syncScheduleFields(); }
   else if (name === 'settings'){ updatePinStatus(); renderSbFields(); document.getElementById('themeVal').textContent = state.theme === 'amoled' ? 'AMOLED' : 'Light'; }
 }
 document.querySelectorAll('.nav-btn').forEach(b => b.onclick = () => showView(b.dataset.view));
 document.getElementById('detailBack').onclick = () => { currentLoanId = null; showView('routes'); };
+document.getElementById('borrowerBack').onclick = () => { currentBorrowerId = null; showView('pending'); };
 
 const showModal = id => document.getElementById(id).classList.add('show');
 const hideModal = id => document.getElementById(id).classList.remove('show');
@@ -1194,11 +1479,15 @@ document.getElementById('routeList').addEventListener('click', e => {
   if (card){ renderDetail(card.dataset.loan); showView('detail'); }
 });
 document.getElementById('pendingList').addEventListener('click', e => {
-  const card = e.target.closest('[data-loan]');
-  if (card){ renderDetail(card.dataset.loan); showView('detail'); }
+  const card = e.target.closest('[data-borrower]');
+  if (card){ renderBorrower(card.dataset.borrower); showView('borrower'); }
 });
 
-function refreshAll(){ renderRoutes(); renderPending(); if (currentLoanId && document.getElementById('view-detail').classList.contains('active')) renderDetail(currentLoanId); nextAreaList(); }
+function refreshAll(){
+  renderRoutes(); renderPending(); nextAreaList();
+  if (currentLoanId && document.getElementById('view-detail').classList.contains('active')) renderDetail(currentLoanId);
+  if (currentBorrowerId && document.getElementById('view-borrower').classList.contains('active')) renderBorrower(currentBorrowerId);
+}
 
 async function init(){
   LANG = state.lang || 'en';
@@ -1206,6 +1495,9 @@ async function init(){
   document.body.setAttribute('data-theme', state.theme || 'amoled');
   document.getElementById('langBtn').textContent = LANG === 'en' ? 'EN' : 'हिं';
   applyI18n();
+  nextAreaList();
+  toggleLoanFormSections();
+  syncScheduleFields();
   if ('serviceWorker' in navigator){ try { await navigator.serviceWorker.register('./sw.js'); } catch {} }
   if (state.pinHash) showLock(); else refreshAll();
 }
