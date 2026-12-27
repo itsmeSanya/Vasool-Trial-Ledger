@@ -1,990 +1,1172 @@
-<!doctype html>
-<html lang="hi">
+<!DOCTYPE html>
+<html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-  <meta name="theme-color" content="#000000" />
-  <link rel="manifest" href="./manifest.json" />
-  <title>Vasool App / वसूली ऐप</title>
-  <style>
-    :root {
-      --bg:#000000; --surface:#0d0f12; --card:#14181f; --card2:#1b2029;
-      --line:#272e3a; --txt:#f8fafc; --mut:#94a3b8;
-      --acc:#22c55e; --acc-ink:#03150a; --warn:#f59e0b; --bad:#ef4444; --info:#38bdf8;
-    }
-    * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
-    body {
-      margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
-      background:var(--bg); color:var(--txt); padding-bottom:78px;
-    }
-    /* Top App Bar */
-    .appbar {
-      position:sticky; top:0; z-index:30; display:flex; align-items:center; justify-content:space-between;
-      gap:10px; padding:12px 14px; background:rgba(10,12,16,.94); backdrop-filter:blur(10px);
-      border-bottom:1px solid var(--line);
-    }
-    .appbar-left { display:flex; align-items:center; gap:10px; min-width:0; }
-    .icon-btn {
-      width:38px; height:38px; border-radius:11px; border:1px solid var(--line);
-      background:var(--card); color:var(--txt); font-size:1.1rem; cursor:pointer;
-      display:grid; place-items:center;
-    }
-    .title-wrap h1 { margin:0; font-size:1rem; line-height:1.15; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-    .title-wrap small { color:var(--mut); font-size:.73rem; display:block; }
-    .chip-btn {
-      padding:7px 10px; border-radius:999px; border:1px solid var(--line);
-      background:var(--card); color:var(--txt); font-size:.78rem; font-weight:600; cursor:pointer;
-    }
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#08040f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Vasool / वसूली</title>
+<link rel="manifest" href="./manifest.json">
+<style>
+:root{
+  --bg-1:#08040f; --bg-2:#14081f; --bg-3:#0a1020;
+  --g-bg:rgba(255,255,255,.06);
+  --g-bg-2:rgba(255,255,255,.1);
+  --g-bg-3:rgba(255,255,255,.14);
+  --g-border:rgba(255,255,255,.12);
+  --g-border-2:rgba(255,255,255,.22);
+  --g-hi:rgba(255,255,255,.18);
+  --g-shadow:0 8px 32px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.12);
+  --g-shadow-sm:0 4px 16px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.1);
+  --text:#ffffff;
+  --text-dim:rgba(255,255,255,.65);
+  --text-muted:rgba(255,255,255,.4);
+  --accent:#06d6ff;
+  --accent-2:#8b5cf6;
+  --accent-3:#ec4899;
+  --grad:linear-gradient(135deg,#06b6d4,#8b5cf6);
+  --grad-brand:linear-gradient(135deg,#06d6ff,#8b5cf6,#ec4899);
+  --cash:#10e39d;
+  --upi:#4d9dff;
+  --penalty:#ffb347;
+  --danger:#ff3d71;
+  --r-sm:12px; --r:18px; --r-md:22px; --r-lg:28px;
+  --tap:44px;
+}
+[data-theme="light"]{
+  --bg-1:#f6f2ff; --bg-2:#fff0ff; --bg-3:#e6f6ff;
+  --g-bg:rgba(255,255,255,.55);
+  --g-bg-2:rgba(255,255,255,.72);
+  --g-bg-3:rgba(255,255,255,.85);
+  --g-border:rgba(255,255,255,.9);
+  --g-border-2:rgba(255,255,255,1);
+  --g-hi:rgba(255,255,255,1);
+  --g-shadow:0 8px 32px rgba(120,100,200,.18),inset 0 1px 0 rgba(255,255,255,.95);
+  --g-shadow-sm:0 4px 16px rgba(120,100,200,.12),inset 0 1px 0 rgba(255,255,255,.95);
+  --text:#1a0a2e;
+  --text-dim:rgba(26,10,46,.65);
+  --text-muted:rgba(26,10,46,.4);
+  --cash:#00b87a;
+  --upi:#2563eb;
+  --penalty:#d97706;
+  --danger:#e11d48;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;height:100%;overflow:hidden}
+body{
+  background:linear-gradient(180deg,var(--bg-1) 0%,var(--bg-2) 50%,var(--bg-3) 100%);
+  background-attachment:fixed;
+  color:var(--text);
+  font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans Devanagari",sans-serif;
+  display:flex;flex-direction:column;
+  -webkit-font-smoothing:antialiased;
+}
+button{font:inherit;cursor:pointer;border:none;background:none;color:inherit;padding:0}
+input,select,textarea{
+  font:inherit;color:var(--text);background:var(--g-bg);
+  border:1px solid var(--g-border);border-radius:14px;padding:14px 16px;width:100%;outline:none;
+  transition:all .2s cubic-bezier(.4,0,.2,1);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+}
+input::placeholder,textarea::placeholder{color:var(--text-muted)}
+input:focus,select:focus,textarea:focus{border-color:var(--accent);background:var(--g-bg-2);box-shadow:0 0 0 4px rgba(6,214,255,.18)}
+select option{background:#14081f;color:#fff}
+[data-theme="light"] select option{background:#fff;color:#1a0a2e}
 
-    /* Drawer */
-    .scrim { position:fixed; inset:0; background:rgba(0,0,0,.65); z-index:45; display:none; }
-    .scrim.open { display:block; }
-    .drawer {
-      position:fixed; top:0; left:0; bottom:0; width:min(82vw,300px); z-index:50;
-      background:var(--surface); border-right:1px solid var(--line); padding:16px 12px;
-      transform:translateX(-102%); transition:transform .2s ease; display:flex; flex-direction:column; gap:6px;
-    }
-    .drawer.open { transform:translateX(0); }
-    .drawer-head { padding:6px 8px 14px; border-bottom:1px solid var(--line); margin-bottom:6px; }
-    .nav-item {
-      display:flex; align-items:center; gap:10px; padding:11px 12px; border-radius:12px;
-      border:0; background:transparent; color:var(--txt); font-size:.92rem; text-align:left; cursor:pointer;
-    }
-    .nav-item.active { background:#16291e; color:#86efac; font-weight:700; }
+.bg-orbs{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+.orb{position:absolute;border-radius:50%;filter:blur(70px);opacity:.45;animation:float 24s ease-in-out infinite;will-change:transform}
+.orb-1{width:420px;height:420px;background:#06d6ff;top:-120px;left:-120px}
+.orb-2{width:520px;height:520px;background:#8b5cf6;bottom:-200px;right:-140px;animation-delay:-8s}
+.orb-3{width:380px;height:380px;background:#ec4899;top:45%;left:60%;animation-delay:-16s}
+.orb-4{width:300px;height:300px;background:#10e39d;top:15%;right:10%;animation-delay:-4s;opacity:.28}
+[data-theme="light"] .orb{opacity:.28}
+@keyframes float{0%,100%{transform:translate(0,0) scale(1)}33%{transform:translate(40px,-30px) scale(1.08)}66%{transform:translate(-20px,40px) scale(.94)}}
 
-    /* Main Container & Pages */
-    .container { max-width:920px; margin:0 auto; padding:14px; }
-    .page { display:none; }
-    .page.active { display:block; }
-    .kpis { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin-bottom:14px; }
-    @media (min-width:640px) { .kpis { grid-template-columns:repeat(4,1fr); } }
-    .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:13px; margin-bottom:10px; }
-    .mut { color:var(--mut); font-size:.8rem; }
-    .big { font-size:1.25rem; font-weight:800; margin-top:4px; }
+.lock-screen{
+  position:fixed;inset:0;z-index:200;background:rgba(8,4,15,.65);
+  -webkit-backdrop-filter:blur(30px) saturate(180%);backdrop-filter:blur(30px) saturate(180%);
+  display:flex;align-items:center;justify-content:center;padding:24px;
+}
+.lock-screen.hidden{display:none}
+.lock-box{
+  width:100%;max-width:380px;background:var(--g-bg);
+  -webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);
+  border:1px solid var(--g-border-2);border-radius:28px;padding:36px 28px 28px;text-align:center;
+  box-shadow:0 24px 64px rgba(0,0,0,.55),inset 0 1px 0 var(--g-hi);
+}
+.lock-brand{font-size:48px;font-weight:800;line-height:1;background:var(--grad-brand);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.lock-brand-en{font-size:12px;color:var(--text-dim);letter-spacing:6px;margin:8px 0 24px;font-weight:600}
+.lock-box input{font-size:24px;text-align:center;letter-spacing:10px;padding:16px;font-weight:700;margin-bottom:12px}
+.lock-box button.unlock-btn{width:100%;padding:16px;border-radius:16px;background:var(--grad);color:#fff;font-weight:700;font-size:15px}
+.lock-box button.skip-btn{margin-top:12px;font-size:12px;color:var(--text-dim);text-decoration:underline;width:100%;padding:8px}
 
-    /* Controls */
-    .toolbar { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px; }
-    input,select,textarea,button {
-      background:var(--card2); color:var(--txt); border:1px solid var(--line);
-      border-radius:10px; padding:10px 11px; font-size:.9rem; font-family:inherit;
-    }
-    input::placeholder,textarea::placeholder { color:var(--mut); opacity:.85; }
-    input,select,textarea { width:100%; }
-    .form-grid { display:grid; grid-template-columns:1fr; gap:10px; }
-    @media (min-width:640px) { .form-grid { grid-template-columns:repeat(2,1fr); } }
-    .full { grid-column:1 / -1; }
-    .btn { background:var(--acc); color:var(--acc-ink); font-weight:700; border:0; cursor:pointer; }
-    .btn.sec { background:var(--card2); color:var(--txt); border:1px solid var(--line); }
-    .btn.warn { background:var(--warn); color:#111; }
-    .btn.sm { padding:7px 10px; font-size:.8rem; border-radius:9px; }
-    .actions { display:flex; gap:6px; flex-wrap:wrap; margin-top:10px; }
-    .row { display:flex; justify-content:space-between; align-items:flex-start; gap:10px; flex-wrap:wrap; }
-    .pill { font-size:.72rem; padding:2px 8px; border-radius:999px; border:1px solid var(--line); color:var(--mut); display:inline-block; margin-right:4px; }
-    .pill.due { border-color:rgba(239,68,68,.55); color:#fca5a5; background:rgba(239,68,68,.12); }
-    .pill.ok { border-color:rgba(34,197,94,.45); color:#86efac; background:rgba(34,197,94,.12); }
-    .bar { height:6px; background:#0b0d10; border-radius:999px; overflow:hidden; margin-top:8px; }
-    .bar > i { display:block; height:100%; background:var(--acc); }
-    .chk { display:flex; align-items:center; gap:8px; color:var(--mut); font-size:.86rem; }
-    .chk input { width:auto; }
-    .preview { background:#0b130f; border:1px solid #1f4630; border-radius:12px; padding:11px; font-size:.86rem; color:#bbf7d0; }
-    .preview.empty { background:var(--card2); border-color:var(--line); color:var(--mut); }
+#app{display:none;flex-direction:column;height:100%;position:relative;z-index:1}
+header{
+  display:flex;align-items:center;gap:10px;padding:14px 16px 12px;
+  background:rgba(8,4,15,.55);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);
+  border-bottom:1px solid var(--g-border);flex-shrink:0;z-index:10;
+}
+[data-theme="light"] header{background:rgba(255,255,255,.55)}
+.brand{flex:1;font-weight:800;font-size:22px;background:var(--grad-brand);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.brand small{font-weight:600;font-size:11px;letter-spacing:2px;color:var(--text-muted);-webkit-text-fill-color:var(--text-muted);margin-left:6px}
+.hbtn{min-width:var(--tap);height:var(--tap);border-radius:14px;background:var(--g-bg);border:1px solid var(--g-border);display:grid;place-items:center;font-size:14px;font-weight:700}
 
-    /* Bottom Nav */
-    .bottom-nav {
-      position:fixed; left:0; right:0; bottom:0; z-index:30;
-      display:grid; grid-template-columns:repeat(4,1fr);
-      background:rgba(12,15,20,.96); border-top:1px solid var(--line);
-      padding:6px 4px calc(6px + env(safe-area-inset-bottom));
-    }
-    .bnav-btn {
-      background:transparent; border:0; color:var(--mut); font-size:.72rem;
-      display:flex; flex-direction:column; align-items:center; gap:2px; padding:5px 2px; cursor:pointer;
-    }
-    .bnav-btn.active { color:var(--acc); font-weight:700; }
+main{flex:1;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.view{display:none;padding:16px 16px 120px;animation:fadeIn .3s ease}
+.view.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
 
-    /* Modal / Dialog & Detail Sheet */
-    .modal { position:fixed; inset:0; z-index:60; background:rgba(0,0,0,.78); display:none; align-items:flex-end; }
-    .modal.center { align-items:center; padding:16px; }
-    .modal.open { display:flex; }
-    .sheet {
-      width:100%; max-width:920px; margin:0 auto; max-height:88vh; overflow:auto;
-      background:var(--surface); border-top:1px solid var(--line); border-radius:18px 18px 0 0; padding:16px;
-    }
-    .dialog {
-      width:100%; max-width:460px; max-height:88vh; overflow:auto;
-      background:var(--surface); border:1px solid var(--line); border-radius:16px; padding:16px;
-    }
-    .dlg-rows { display:grid; gap:7px; margin-top:10px; font-size:.88rem; }
-    .dlg-row { display:flex; justify-content:space-between; gap:12px; border-bottom:1px solid var(--line); padding-bottom:6px; }
-    .dlg-row span:first-child { color:var(--mut); }
-    .dlg-row span:last-child { font-weight:600; text-align:right; }
-    .dlg-actions { display:flex; gap:8px; margin-top:14px; }
-    .dlg-actions button { flex:1; }
-    table { width:100%; border-collapse:collapse; font-size:.83rem; margin-top:8px; }
-    th,td { border-bottom:1px solid var(--line); padding:7px 6px; text-align:left; }
-    tr.sun td { color:#fbbf24; background:rgba(245,158,11,.07); }
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.kpi{background:var(--g-bg);border:1px solid var(--g-border);border-radius:var(--r);padding:14px 12px;box-shadow:var(--g-shadow-sm)}
+.kpi .lbl{font-size:10px;color:var(--text-dim);text-transform:uppercase;letter-spacing:.6px;font-weight:600}
+.kpi .val{font-size:19px;font-weight:800;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi.cash .val{color:var(--cash)} .kpi.upi .val{color:var(--upi)} .kpi.given .val{color:var(--penalty)} .kpi.pocket .val{color:var(--accent)}
 
-    /* Lock Screen */
-    #lockScreen { position:fixed; inset:0; z-index:80; background:#000; display:none; align-items:center; justify-content:center; padding:16px; }
-    #lockScreen.show { display:flex; }
-  </style>
+.searchbar{display:flex;gap:8px;margin-bottom:12px}
+.searchbar input,.searchbar select{flex:1}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:8px;margin-bottom:12px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{padding:10px 16px;border-radius:999px;background:var(--g-bg);border:1px solid var(--g-border);white-space:nowrap;font-size:13px;font-weight:600;color:var(--text-dim)}
+.chip.active{background:var(--grad);border-color:transparent;color:#fff}
+
+.lcard{background:var(--g-bg);border:1px solid var(--g-border);border-radius:var(--r-md);padding:16px;margin-bottom:12px;box-shadow:var(--g-shadow);position:relative;overflow:hidden}
+.lcard.overdue{border-color:rgba(255,61,113,.45)}
+.lcard.overdue::before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--danger)}
+.lcard-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.lcard-name{font-weight:700;font-size:16px}
+.lcard-sub{font-size:11px;color:var(--text-dim);margin-top:3px}
+.lcard-badges{display:flex;gap:5px;flex-wrap:wrap;margin-top:8px}
+.badge{font-size:10px;padding:3px 8px;border-radius:999px;font-weight:700;text-transform:uppercase}
+.badge.freq{background:var(--g-bg-2);color:var(--text-dim);border:1px solid var(--g-border)}
+.badge.overdue{background:rgba(255,61,113,.2);color:#ff6b9d}
+.badge.active{background:rgba(16,227,157,.18);color:var(--cash)}
+.badge.closed{background:var(--g-bg-2);color:var(--text-muted)}
+.lcard-money{text-align:right;flex-shrink:0}
+.lcard-money .bal{font-weight:800;font-size:17px}
+.lcard-money .due{font-size:11px;color:var(--text-dim);margin-top:3px}
+.lcard-money .due.od{color:var(--danger);font-weight:700}
+.progress{height:5px;background:var(--g-bg-2);border-radius:3px;margin-top:12px;overflow:hidden}
+.progress > div{height:100%;background:var(--grad);transition:width .35s ease}
+.quick-pay{display:flex;gap:6px;margin-top:12px}
+.qbtn{flex:1;padding:11px 6px;border-radius:12px;font-size:12px;font-weight:700;border:1px solid var(--g-border);background:var(--g-bg)}
+.qbtn.cash{color:var(--cash);border-color:rgba(16,227,157,.35)}
+.qbtn.upi{color:var(--upi);border-color:rgba(77,157,255,.35)}
+.qbtn.pen{color:var(--penalty);border-color:rgba(255,179,71,.35)}
+
+.form-card,.section{background:var(--g-bg);border:1px solid var(--g-border);border-radius:var(--r-md);padding:16px;margin-bottom:14px;box-shadow:var(--g-shadow-sm)}
+.section h3{margin:0 0 12px;font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--text-dim);font-weight:800}
+.form-row{margin-bottom:14px} .form-row:last-child{margin-bottom:0}
+.form-row label{display:block;font-size:11px;color:var(--text-dim);margin-bottom:6px;font-weight:600;text-transform:uppercase}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.form-grid .form-row{margin-bottom:0}
+.radio-row{display:flex;gap:8px}
+.radio-row label{flex:1;padding:12px 6px;text-align:center;border-radius:12px;background:var(--g-bg);border:1px solid var(--g-border);font-size:12px;font-weight:700;cursor:pointer;margin:0}
+.radio-row input{display:none}
+.radio-row label:has(input:checked){border-color:var(--accent);background:rgba(6,214,255,.15);color:var(--accent)}
+.check-row{display:flex;align-items:center;gap:10px}
+.check-row input{width:22px;min-width:22px;height:22px;padding:0;margin:0;accent-color:var(--accent)}
+.check-row label{margin:0;flex:1;font-size:13px;color:var(--text);font-weight:500}
+.preview{background:linear-gradient(135deg,rgba(6,214,255,.12),rgba(139,92,246,.12));border:1px solid rgba(6,214,255,.35);border-radius:16px;padding:16px;margin-bottom:14px}
+.preview .lbl{font-size:11px;color:var(--text-dim);text-transform:uppercase;font-weight:600}
+.preview .val{font-size:24px;font-weight:800;color:var(--accent)}
+.preview .warn{font-size:12px;color:var(--danger);margin-top:4px;font-weight:600}
+
+.primary-btn{width:100%;padding:16px;border-radius:16px;background:var(--grad);color:#fff;font-weight:700;font-size:15px}
+.secondary-btn{padding:14px;border-radius:14px;background:var(--g-bg-2);border:1px solid var(--g-border);font-weight:700;font-size:14px;color:var(--text)}
+.row-btn{width:100%;padding:14px 16px;border-radius:14px;background:var(--g-bg-2);border:1px solid var(--g-border);text-align:left;font-weight:600;font-size:14px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}
+.row-btn:last-child{margin-bottom:0}
+.danger-btn{color:var(--danger);border-color:rgba(255,61,113,.3)}
+
+nav.bottom-nav{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-index:50;padding-bottom:env(safe-area-inset-bottom)}
+.nav-inner{display:flex;align-items:center;gap:4px;padding:8px;background:rgba(20,8,31,.78);-webkit-backdrop-filter:blur(28px) saturate(180%);backdrop-filter:blur(28px) saturate(180%);border:1px solid var(--g-border-2);border-radius:32px;box-shadow:0 12px 40px rgba(0,0,0,.5)}
+[data-theme="light"] .nav-inner{background:rgba(255,255,255,.8)}
+.nav-btn{width:58px;height:54px;border-radius:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--text-dim);font-size:9px;font-weight:700;text-transform:uppercase}
+.nav-btn .ico{font-size:20px;line-height:1}
+.nav-btn.active{background:var(--g-bg-2);color:var(--accent)}
+.nav-fab{width:64px;height:64px;border-radius:24px;background:var(--grad);color:#fff !important;transform:translateY(-18px);margin:0 4px}
+.nav-fab .ico{font-size:28px} .nav-fab span:last-child{display:none}
+
+.modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.65);display:none;align-items:flex-end;justify-content:center;z-index:100}
+.modal-backdrop.show{display:flex}
+.modal{background:rgba(20,8,31,.92);border:1px solid var(--g-border-2);width:100%;max-width:520px;border-radius:28px 28px 0 0;padding:18px 20px calc(24px + env(safe-area-inset-bottom));max-height:90vh;overflow-y:auto}
+[data-theme="light"] .modal{background:rgba(255,255,255,.95)}
+.modal.center{border-radius:24px;margin:auto;padding-bottom:20px;max-width:420px}
+.modal h2{margin:0 0 14px;font-size:18px;font-weight:800}
+.confirm-row{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--g-border);font-size:13px;gap:12px}
+.confirm-row .k{color:var(--text-dim)} .confirm-row .v{font-weight:700;text-align:right}
+.modal-actions{display:flex;gap:8px;margin-top:18px}
+.modal-actions button{flex:1;padding:14px;border-radius:14px;font-weight:700;font-size:14px}
+.modal-actions .cancel{background:var(--g-bg-2);border:1px solid var(--g-border);color:var(--text)}
+.modal-actions .ok{background:var(--grad);color:#fff}
+
+.quick-amounts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+.qa-btn{padding:12px 6px;border-radius:12px;background:var(--g-bg);border:1px solid var(--g-border);font-size:13px;font-weight:700}
+
+.detail-back{display:inline-flex;align-items:center;gap:6px;padding:10px 16px;border-radius:12px;background:var(--g-bg);border:1px solid var(--g-border);font-size:13px;font-weight:700;margin-bottom:14px}
+.detail-header{background:var(--g-bg);border:1px solid var(--g-border);border-radius:var(--r-md);padding:18px;margin-bottom:14px}
+.detail-name{font-size:22px;font-weight:800}
+.detail-meta{font-size:12px;color:var(--text-dim);margin-top:5px}
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.stat{background:var(--g-bg-2);border:1px solid var(--g-border);border-radius:14px;padding:12px}
+.stat .l{font-size:10px;color:var(--text-dim);text-transform:uppercase;font-weight:600}
+.stat .v{font-size:17px;font-weight:800;margin-top:4px}
+.action-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.action-btn{padding:14px 10px;border-radius:14px;background:var(--g-bg);border:1px solid var(--g-border);font-size:12px;font-weight:700;text-align:center}
+
+.history-table{width:100%;border-collapse:collapse;font-size:13px}
+.history-table th{text-align:left;padding:10px 8px;font-size:10px;color:var(--text-dim);text-transform:uppercase;border-bottom:1px solid var(--g-border)}
+.history-table td{padding:10px 8px;border-bottom:1px solid var(--g-border)}
+.history-table tr.sunday{background:rgba(255,179,71,.1)}
+.history-table td.amt{text-align:right;font-weight:700}
+.history-table td.amt.cash{color:var(--cash)} .history-table td.amt.upi{color:var(--upi)} .history-table td.amt.pen{color:var(--penalty)}
+
+.toast{position:fixed;bottom:108px;left:50%;transform:translateX(-50%) translateY(20px);background:rgba(20,8,31,.94);border:1px solid var(--g-border-2);color:var(--text);padding:12px 20px;border-radius:999px;font-size:13px;font-weight:700;z-index:300;opacity:0;transition:all .25s ease;pointer-events:none;white-space:nowrap}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.empty{text-align:center;padding:56px 20px;color:var(--text-dim)}
+.empty .ico{font-size:52px;margin-bottom:12px}
+.loader{display:inline-block;width:16px;height:16px;border:2px solid var(--g-border-2);border-top-color:var(--accent);border-radius:50%;animation:spin .7s linear infinite;vertical-align:middle;margin-right:6px}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
 </head>
-<body>
-  <div id="lockScreen">
-    <div class="card" style="width:100%;max-width:340px;">
-      <h2 id="lockTitle" style="margin:0 0 8px;font-size:1.05rem;"></h2>
-      <input id="pinInput" type="password" inputmode="numeric" style="margin-bottom:8px;" />
-      <button class="btn" id="unlockBtn" onclick="unlockPin()" style="width:100%;"></button>
-      <div id="pinMsg" class="mut" style="margin-top:6px;"></div>
-    </div>
+<body data-theme="amoled">
+<div class="bg-orbs" aria-hidden="true">
+  <div class="orb orb-1"></div><div class="orb orb-2"></div><div class="orb orb-3"></div><div class="orb orb-4"></div>
+</div>
+
+<div class="lock-screen hidden" id="lockScreen">
+  <div class="lock-box">
+    <div class="lock-brand">वसूली</div>
+    <div class="lock-brand-en">VASOOL</div>
+    <div id="lockTitle" style="font-size:13px;color:var(--text-dim);margin-bottom:14px"></div>
+    <input type="password" id="pinInput" inputmode="numeric" maxlength="6" placeholder="••••" autocomplete="off">
+    <button class="unlock-btn" id="pinSubmit"></button>
+    <button class="skip-btn" id="skipPin" style="display:none"></button>
   </div>
+</div>
 
-  <div class="scrim" id="scrim" onclick="closeDrawer()"></div>
-  <aside class="drawer" id="drawer">
-    <div class="drawer-head">
-      <b id="drawerTitle"></b>
-      <div class="mut" id="drawerSub"></div>
-    </div>
-    <button class="nav-item" data-page="route" onclick="goPage('route')">🛣️ <span data-i18n="navRoute"></span></button>
-    <button class="nav-item" data-page="pending" onclick="goPage('pending')">📋 <span data-i18n="navPending"></span></button>
-    <button class="nav-item" data-page="add" onclick="goPage('add')">➕ <span data-i18n="navAdd"></span></button>
-    <button class="nav-item" data-page="reports" onclick="goPage('reports')">📊 <span data-i18n="navReports"></span></button>
-    <button class="nav-item" data-page="settings" onclick="goPage('settings')">⚙️ <span data-i18n="navSettings"></span></button>
-    <div style="margin-top:auto;padding-top:10px;border-top:1px solid var(--line);">
-      <button class="btn sec sm" style="width:100%;" onclick="lockNow()" id="drawerLock"></button>
-    </div>
-  </aside>
-
-  <header class="appbar">
-    <div class="appbar-left">
-      <button class="icon-btn" onclick="openDrawer()" aria-label="Menu">☰</button>
-      <div class="title-wrap">
-        <h1 id="pageHeading"></h1>
-        <small id="syncStatus"></small>
-      </div>
-    </div>
-    <button class="chip-btn" onclick="toggleLang()" id="langChip"></button>
+<div id="app" style="display:flex">
+  <header>
+    <div class="brand">वसूली<small>Vasool</small></div>
+    <button class="hbtn" id="langBtn">EN</button>
+    <button class="hbtn" id="lockBtn">🔒</button>
   </header>
 
-  <main class="container">
-    <section class="kpis" id="kpiStrip"></section>
-
-    <!-- PAGE 1: TODAY'S ROUTE -->
-    <section class="page active" id="page-route">
-      <div class="toolbar">
-        <input id="routeSearch" oninput="render()" />
-        <select id="routeFilter" onchange="render()" style="max-width:170px;">
-          <option value="all" id="rfAll"></option>
-          <option value="overdue" id="rfDue"></option>
-          <option value="daily" id="rfDaily"></option>
-          <option value="weekly" id="rfWeekly"></option>
-          <option value="monthly" id="rfMonthly"></option>
-        </select>
+  <main>
+    <section class="view active" id="view-routes">
+      <div class="kpis">
+        <div class="kpi cash"><div class="lbl" data-i18n="cashIn"></div><div class="val" id="kpiCash">—</div></div>
+        <div class="kpi upi"><div class="lbl" data-i18n="upiIn"></div><div class="val" id="kpiUpi">—</div></div>
+        <div class="kpi given"><div class="lbl" data-i18n="netGiven"></div><div class="val" id="kpiGiven">—</div></div>
+        <div class="kpi pocket"><div class="lbl" data-i18n="pocket"></div><div class="val" id="kpiPocket">—</div></div>
+      </div>
+      <div class="searchbar"><input id="searchRoutes" type="search" data-i18n-ph="searchPh"></div>
+      <div class="chips" id="routeFilters">
+        <button class="chip active" data-filter="all" data-i18n="allRoutes"></button>
+        <button class="chip" data-filter="overdue" data-i18n="overdueOnly"></button>
+        <button class="chip" data-filter="daily" data-i18n="daily"></button>
+        <button class="chip" data-filter="weekly" data-i18n="weekly"></button>
+        <button class="chip" data-filter="monthly" data-i18n="monthly"></button>
       </div>
       <div id="routeList"></div>
     </section>
 
-    <!-- PAGE 2: PENDING / ALL ACCOUNTS -->
-    <section class="page" id="page-pending">
-      <div class="toolbar">
-        <input id="accSearch" oninput="render()" />
-        <select id="accStatus" onchange="render()" style="max-width:155px;">
-          <option value="active" id="asActive"></option>
-          <option value="overdue" id="asDue"></option>
-          <option value="closed" id="asClosed"></option>
-          <option value="all" id="asAll"></option>
-        </select>
-        <select id="accSort" onchange="render()" style="max-width:165px;">
-          <option value="due" id="sortDue"></option>
-          <option value="bal" id="sortBal"></option>
-          <option value="route" id="sortRoute"></option>
-          <option value="name" id="sortName"></option>
+    <section class="view" id="view-pending">
+      <div class="chips" id="pendingFilters">
+        <button class="chip active" data-filter="active" data-i18n="active"></button>
+        <button class="chip" data-filter="overdue" data-i18n="overdue"></button>
+        <button class="chip" data-filter="closed" data-i18n="closed"></button>
+        <button class="chip" data-filter="all" data-i18n="all"></button>
+      </div>
+      <div class="searchbar">
+        <select id="sortPending">
+          <option value="overdue" data-i18n="sortOverdue"></option>
+          <option value="balance" data-i18n="sortBalance"></option>
+          <option value="route" data-i18n="sortRoute"></option>
+          <option value="name" data-i18n="sortName"></option>
         </select>
       </div>
-      <div id="accList"></div>
+      <div class="searchbar"><input id="searchPending" type="search" data-i18n-ph="searchPh"></div>
+      <div id="pendingList"></div>
     </section>
 
-    <!-- PAGE 3: ADD CUSTOMER & LOAN -->
-    <section class="page" id="page-add">
-      <form id="loanForm" class="card form-grid" onsubmit="openConfirmLoanDialog(event)">
-        <input id="name" required />
-        <input id="phone" />
-        <input id="area" />
-        <input id="guarantor" />
-        <input id="sanctioned" type="number" min="1" oninput="updatePreview()" required />
-        <input id="fileCharge" type="number" min="0" oninput="updatePreview()" required />
-        <input id="emi" type="number" min="1" oninput="updatePreview()" required />
-        <input id="count" type="number" min="1" oninput="updatePreview()" required />
-        <input id="penalty" type="number" min="0" />
-        <select id="freq">
-          <option value="daily" id="fDaily"></option>
-          <option value="weekly" id="fWeekly"></option>
-          <option value="monthly" id="fMonthly"></option>
-        </select>
-        <label class="chk full"><input type="checkbox" id="skipSun" /> <span id="skipSunTxt"></span></label>
-        <div class="preview empty full" id="loanPreview"></div>
-        <button class="btn full" type="submit" id="createBtn"></button>
+    <section class="view" id="view-new">
+      <form id="loanForm" autocomplete="off">
+        <div class="form-card">
+          <div class="form-row"><label data-i18n="borrowerName"></label><input name="borrower_name" data-i18n-ph="phBorrower"></div>
+          <div class="form-grid">
+            <div class="form-row"><label data-i18n="phone"></label><input name="phone" type="tel" data-i18n-ph="phPhone"></div>
+            <div class="form-row"><label data-i18n="area"></label><input name="area" list="areaList" data-i18n-ph="phArea"><datalist id="areaList"></datalist></div>
+          </div>
+          <div class="form-row"><label data-i18n="guarantor"></label><input name="guarantor" data-i18n-ph="phGuarantor"></div>
+        </div>
+
+        <div class="form-card">
+          <div class="form-grid">
+            <div class="form-row"><label data-i18n="sanctioned"></label><input name="sanctioned" type="number" inputmode="decimal" data-i18n-ph="phAmount" step="1"></div>
+            <div class="form-row"><label data-i18n="fileCharge"></label><input name="file_charge" type="number" inputmode="decimal" data-i18n-ph="phCharge" step="1"></div>
+          </div>
+          <div class="preview" style="margin-top:14px">
+            <div><div class="lbl" data-i18n="netCashHandover"></div><div class="val" id="netPreview">—</div></div>
+          </div>
+          <div class="form-row">
+            <label data-i18n="frequency"></label>
+            <div class="radio-row">
+              <label><input type="radio" name="frequency" value="daily" checked><span data-i18n="daily"></span></label>
+              <label><input type="radio" name="frequency" value="weekly"><span data-i18n="weekly"></span></label>
+              <label><input type="radio" name="frequency" value="monthly"><span data-i18n="monthly"></span></label>
+            </div>
+          </div>
+          <div class="form-grid">
+            <div class="form-row"><label data-i18n="duration"></label><input name="installments_count" type="number" inputmode="numeric" data-i18n-ph="phDuration" step="1"></div>
+            <div class="form-row"><label data-i18n="perMissPenalty"></label><input name="per_miss_penalty" type="number" inputmode="decimal" data-i18n-ph="phPenalty" step="1"></div>
+          </div>
+          <div class="form-row">
+            <div class="check-row"><input type="checkbox" name="skip_sundays" id="skipSun"><label for="skipSun" data-i18n="skipSundays"></label></div>
+          </div>
+        </div>
+        <button type="submit" class="primary-btn" data-i18n="createLoan"></button>
       </form>
     </section>
 
-    <!-- PAGE 4: REPORTS & BACKUP -->
-    <section class="page" id="page-reports">
-      <div class="card" id="reportSummary"></div>
-      <div class="card">
-        <div class="mut" style="margin-bottom:8px;" id="backupHint"></div>
-        <div class="actions">
-          <button class="btn sec" onclick="exportJson()" id="expJsonBtn"></button>
-          <button class="btn sec" onclick="exportCsv()" id="expCsvBtn"></button>
-          <button class="btn sec" onclick="exportCollectionsCsv()" id="expColsCsvBtn"></button>
-          <label class="btn sec sm" style="display:inline-flex;align-items:center;cursor:pointer;">
-            <span id="impJsonTxt"></span>
-            <input type="file" accept="application/json" hidden onchange="importJson(event)" />
-          </label>
-        </div>
-      </div>
-      <div class="card">
-        <b id="csvImportTitle"></b>
-        <div class="mut" style="margin:6px 0 10px;" id="csvImportHint"></div>
-        <div class="actions">
-          <label class="btn sm" style="display:inline-flex;align-items:center;cursor:pointer;">
-            <span id="impLoansCsvTxt"></span>
-            <input type="file" accept=".csv,text/csv" hidden onchange="importLoansCsv(event)" />
-          </label>
-          <label class="btn warn sm" style="display:inline-flex;align-items:center;cursor:pointer;">
-            <span id="impColsCsvTxt"></span>
-            <input type="file" accept=".csv,text/csv" hidden onchange="importCollectionsCsv(event)" />
-          </label>
-          <button class="btn sec sm" onclick="downloadLoanCsvTemplate()" id="tplLoansBtn"></button>
-          <button class="btn sec sm" onclick="downloadColsCsvTemplate()" id="tplColsBtn"></button>
-        </div>
-        <div class="mut" id="importLog" style="margin-top:10px;"></div>
-      </div>
+    <section class="view" id="view-detail">
+      <button class="detail-back" id="detailBack">← <span data-i18n="back"></span></button>
+      <div id="detailContent"></div>
     </section>
 
-    <!-- PAGE 5: SETTINGS & SUPABASE SYNC -->
-    <section class="page" id="page-settings">
-      <div class="card form-grid">
-        <div class="mut full" id="syncHint"></div>
-        <input id="sbUrl" placeholder="Supabase URL (https://xxx.supabase.co)" class="full" />
-        <input id="sbKey" placeholder="Publishable Key (sb_publishable_...)" class="full" />
-        <input id="sbEmail" placeholder="Auth Email" />
-        <input id="sbPass" type="password" placeholder="Auth Password" />
-        <input id="newPin" type="password" inputmode="numeric" placeholder="PIN (4-6 digits)" class="full" />
-        <div class="actions full">
-          <button class="btn" onclick="saveConfig()" id="saveCfgBtn"></button>
-          <button class="btn sec" onclick="syncSupabase()" id="syncNowBtn"></button>
-          <button class="btn sec" onclick="clearPin()" id="disPinBtn"></button>
+    <section class="view" id="view-settings">
+      <div class="section">
+        <h3 data-i18n="appearance"></h3>
+        <button class="row-btn" id="themeToggle"><span data-i18n="theme"></span><span id="themeVal">AMOLED</span></button>
+      </div>
+      <div class="section">
+        <h3 data-i18n="security"></h3>
+        <button class="row-btn" id="setPinBtn"><span data-i18n="setPin"></span><span id="pinStatus">—</span></button>
+      </div>
+      <div class="section">
+        <h3 data-i18n="dataPortability"></h3>
+        <button class="row-btn" id="exportJsonBtn"><span data-i18n="exportJson"></span><span>⬇</span></button>
+        <button class="row-btn" id="importJsonBtn"><span data-i18n="importJson"></span><span>⬆</span></button>
+        <input type="file" id="importJsonFile" accept=".json" style="display:none">
+        <button class="row-btn" id="exportLoansCsvBtn"><span data-i18n="exportLoansCsv"></span><span>⬇</span></button>
+        <button class="row-btn" id="exportCollCsvBtn"><span data-i18n="exportCollCsv"></span><span>⬇</span></button>
+        <button class="row-btn" id="importLoansCsvBtn"><span data-i18n="importLoansCsv"></span><span>⬆</span></button>
+        <input type="file" id="importLoansCsvFile" accept=".csv" style="display:none">
+        <button class="row-btn" id="importCollCsvBtn"><span data-i18n="importCollCsv"></span><span>⬆</span></button>
+        <input type="file" id="importCollCsvFile" accept=".csv" style="display:none">
+        <button class="row-btn" id="templateLoansBtn"><span data-i18n="templateLoans"></span><span>📄</span></button>
+        <button class="row-btn" id="templateCollBtn"><span data-i18n="templateColl"></span><span>📄</span></button>
+      </div>
+      <div class="section">
+        <h3 data-i18n="cloudSync"></h3>
+        <div class="form-row"><label data-i18n="sbUrl"></label><input id="sbUrl" type="url" placeholder="https://xxx.supabase.co"></div>
+        <div class="form-row"><label data-i18n="sbKey"></label><input id="sbKey" type="text" placeholder="sb_publishable_..."></div>
+        <div class="form-grid">
+          <div class="form-row"><label data-i18n="sbEmail"></label><input id="sbEmail" type="email" placeholder="you@example.com"></div>
+          <div class="form-row"><label data-i18n="sbPassword"></label><input id="sbPassword" type="password"></div>
         </div>
+        <div class="modal-actions" style="margin-top:12px">
+          <button class="secondary-btn" id="sbSaveBtn" data-i18n="save"></button>
+          <button class="primary-btn" id="sbSyncBtn" data-i18n="syncNow"></button>
+        </div>
+        <div style="margin-top:10px;font-size:11px;color:var(--text-dim)" id="sbStatus"></div>
+      </div>
+      <div class="section">
+        <h3 data-i18n="dangerZone"></h3>
+        <button class="row-btn danger-btn" id="wipeBtn"><span data-i18n="wipeData"></span><span>⚠</span></button>
+      </div>
+      <div style="text-align:center;color:var(--text-muted);font-size:11px;padding:12px 0">
+        Vasool v1.2 · <span data-i18n="keepIsolated"></span>
       </div>
     </section>
   </main>
 
-  <!-- CONFIRM NEW LOAN DIALOG -->
-  <div class="modal center" id="confirmLoanModal">
-    <div class="dialog">
-      <b id="confirmTitle" style="font-size:1.05rem;"></b>
-      <div class="mut" id="confirmSub" style="margin-top:3px;"></div>
-      <div class="dlg-rows" id="confirmRows"></div>
-      <div class="dlg-actions">
-        <button class="btn sec" type="button" onclick="editLoanDraft()" id="editDraftBtn"></button>
-        <button class="btn" type="button" onclick="confirmSaveLoan()" id="confirmLoanBtn"></button>
-      </div>
-    </div>
-  </div>
-
-  <!-- BORROWER DETAIL SHEET -->
-  <div class="modal" id="detailModal" onclick="if(event.target===this)closeDetail()">
-    <div class="sheet" id="detailContent"></div>
-  </div>
-
   <nav class="bottom-nav">
-    <button class="bnav-btn active" data-page="route" onclick="goPage('route')">🛣️<span data-i18n="navRouteShort"></span></button>
-    <button class="bnav-btn" data-page="pending" onclick="goPage('pending')">📋<span data-i18n="navPendingShort"></span></button>
-    <button class="bnav-btn" data-page="add" onclick="goPage('add')">➕<span data-i18n="navAddShort"></span></button>
-    <button class="bnav-btn" data-page="reports" onclick="goPage('reports')">📊<span data-i18n="navReportsShort"></span></button>
+    <div class="nav-inner">
+      <button class="nav-btn active" data-view="routes"><span class="ico">📋</span><span data-i18n="navRoutes"></span></button>
+      <button class="nav-btn" data-view="pending"><span class="ico">👥</span><span data-i18n="navPending"></span></button>
+      <button class="nav-btn nav-fab" data-view="new"><span class="ico">＋</span><span data-i18n="navNew"></span></button>
+      <button class="nav-btn" data-view="settings"><span class="ico">⚙</span><span data-i18n="navSettings"></span></button>
+    </div>
   </nav>
+</div>
 
-  <script>
-    const DB_KEY = "vasool_app_db_v1";
-    const CFG_KEY = "vasool_app_cfg_v1";
-    let lang = localStorage.getItem("vasool_lang_v1") || "hi";
-    let currentPage = "route";
-    let sessionUnlocked = false;
-    let pendingLoanDraft = null;
-    let db = JSON.parse(localStorage.getItem(DB_KEY) || '{"loans":[],"collections":[]}');
-    let cfg = JSON.parse(localStorage.getItem(CFG_KEY) || '{"sbUrl":"","sbKey":"","email":"","password":"","pinHash":""}');
+<div class="modal-backdrop" id="confirmModal"><div class="modal center"><h2 data-i18n="confirmLoanTitle"></h2><div id="confirmBody"></div><div class="modal-actions"><button class="cancel" id="confirmEdit" data-i18n="edit"></button><button class="ok" id="confirmSave" data-i18n="confirmLoan"></button></div></div></div>
+<div class="modal-backdrop" id="amountModal"><div class="modal"><h2 id="amountTitle"></h2><input id="amountInput" type="number" inputmode="decimal" step="1" placeholder="0"><div class="quick-amounts" id="amountChips"></div><div class="modal-actions"><button class="cancel" id="amountCancel" data-i18n="cancel"></button><button class="ok" id="amountSave" data-i18n="save"></button></div></div></div>
+<div class="modal-backdrop" id="actionModal"><div class="modal"><h2 id="actionTitle"></h2><div id="actionBody"></div><div class="modal-actions"><button class="cancel" id="actionCancel" data-i18n="cancel"></button><button class="ok" id="actionSave" data-i18n="save"></button></div></div></div>
+<div class="modal-backdrop" id="summaryModal"><div class="modal center"><h2 data-i18n="importSummary"></h2><div id="summaryBody"></div><div class="modal-actions"><button class="ok" id="summaryClose" data-i18n="ok"></button></div></div></div>
+<div class="toast" id="toast"></div>
 
-    const I18N = {
-      hi: {
-        langChip: "English",
-        navRoute: "आज की वसूली", navRouteShort: "रूट",
-        navPending: "बकाया / सभी खाते", navPendingShort: "बकाया",
-        navAdd: "नया ग्राहक / लोन", navAddShort: "नया लोन",
-        navReports: "रिपोर्ट और बैकअप", navReportsShort: "रिपोर्ट",
-        navSettings: "सेटिंग और सिंक",
-        syncReady: "ऑफलाइन तैयार • लोकल कैश",
-        lockTitle: "पिन डालें", pinPh: "4-6 अंकों का पिन", unlock: "खोलें", wrongPin: "गलत पिन", drawerLock: "ऐप लॉक करें",
-        cashIn: "आज नकद", upiIn: "आज UPI", outToday: "आज दिया नकद", pocket: "गल्ला मिलान",
-        searchPh: "नाम या रूट खोजें...",
-        rfAll: "सभी रूट", rfDue: "केवल बकाया", rfDaily: "डेली", rfWeekly: "वीकली", rfMonthly: "मंथली",
-        asActive: "चालू", asDue: "बकाया", asClosed: "बंद", asAll: "सभी",
-        sortDue: "सबसे ज़्यादा बकाया", sortBal: "कुल बाकी", sortRoute: "रूट अनुसार", sortName: "नाम अनुसार",
-        namePh: "ग्राहक का नाम *", phonePh: "मोबाइल (9198...)", areaPh: "एरिया / रूट", guarPh: "गारंटर का नाम",
-        sanctionedPh: "पास राशि / Sanctioned ₹ (जैसे 10000)",
-        fileChargePh: "फाइल चार्ज / File Charge ₹ (जैसे 2000)",
-        emiPh: "किस्त राशि / EMI ₹ (जैसे 100)",
-        countPh: "कुल किस्तें / Count (जैसे 100)",
-        penPh: "जुर्माना प्रति किस्त ₹", fDaily: "डेली", fWeekly: "वीकली", fMonthly: "मंथली",
-        skipSun: "रविवार माफ़ रखें (Skip Sundays)", createBtn: "सेव करें (जांच के लिए)",
-        previewEmpty: "पूर्वावलोकन: ऊपर पास राशि, फाइल चार्ज, किस्त और संख्या भरें।",
-        confirmTitle: "लोन विवरण की पुष्टि करें",
-        confirmSub: "सेव करने से पहले सभी जानकारी जांच लें।",
-        editDraftBtn: "Edit (बदलें)",
-        confirmLoanBtn: "Confirm Loan",
-        lblName: "ग्राहक का नाम", lblPhone: "मोबाइल", lblArea: "एरिया / रूट", lblGuar: "गारंटर",
-        lblSanctioned: "पास राशि", lblFileCharge: "फाइल चार्ज", lblNetGiven: "हाथ में दिए (Net)",
-        lblEmi: "किस्त राशि", lblCount: "कुल किस्तें", lblPenalty: "जुर्माना / मिस",
-        lblFreq: "अवधि", lblSkipSun: "रविवार माफ़", yes: "हाँ", no: "नहीं",
-        backupHint: "हर शाम JSON बैकअप डाउनलोड करें। दुकान (हर्ष जनरल स्टोर) का हिसाब अलग रखें।",
-        expJson: "JSON बैकअप", expCsv: "Loans CSV", expColsCsv: "Installments CSV", impJson: "JSON लोड करें",
-        csvImportTitle: "पुरानी डायरी CSV अपलोड (ट्रायल)",
-        csvImportHint: "पहले Loans CSV अपलोड करें, फिर Installments CSV (loan_id या name से अपने-आप जुड़ेगी)।",
-        impLoansCsv: "Upload Loans CSV", impColsCsv: "Upload Installments CSV",
-        tplLoans: "Loans Template", tplCols: "Installments Template",
-        syncHint: "Supabase URL, Publishable Key और ईमेल/पासवर्ड सेव करें।",
-        saveCfg: "सेव करें", syncNow: "सिंक करें", disPin: "पिन हटाएं",
-        fileChargeShort: "फाइल चार्ज", netGiven: "हाथ में दिए", paid: "जमा", bal: "बाकी", overdue: "बकाया",
-        cash: "+ नकद", upi: "+ UPI", custom: "राशि", pen: "+ जुर्माना", roll: "खाता पलट", close: "छूट बंद", wa: "व्हाट्सएप",
-        empty: "कोई खाता नहीं मिला।",
-        receipt: (l, p, b) => `रसीद (${l.name}): जमा ₹${p}/${l.sanctioned} (${(p/l.emi).toFixed(1)}/${l.count}). बाकी: ₹${b}.`
-      },
-      en: {
-        langChip: "हिंदी",
-        navRoute: "Today's Route", navRouteShort: "Route",
-        navPending: "Pending & Accounts", navPendingShort: "Pending",
-        navAdd: "Add Customer & Loan", navAddShort: "Add Loan",
-        navReports: "Reports & Backup", navReportsShort: "Reports",
-        navSettings: "Settings & Sync",
-        syncReady: "Offline-ready • Local cache",
-        lockTitle: "Enter PIN", pinPh: "4-6 digit PIN", unlock: "Unlock", wrongPin: "Wrong PIN", drawerLock: "Lock App",
-        cashIn: "Cash Today", upiIn: "UPI Today", outToday: "Given Today", pocket: "Pocket Tally",
-        searchPh: "Search name or route...",
-        rfAll: "All Routes", rfDue: "Overdue Only", rfDaily: "Daily", rfWeekly: "Weekly", rfMonthly: "Monthly",
-        asActive: "Active", asDue: "Overdue", asClosed: "Closed", asAll: "All",
-        sortDue: "Highest Overdue", sortBal: "Highest Balance", sortRoute: "By Route", sortName: "By Name",
-        namePh: "Borrower Name *", phonePh: "Phone (9198...)", areaPh: "Area / Route", guarPh: "Guarantor Name",
-        sanctionedPh: "Sanctioned Amount ₹ (e.g. 10000)",
-        fileChargePh: "File Charge ₹ (e.g. 2000)",
-        emiPh: "Installment ₹ (e.g. 100)",
-        countPh: "Total Installments (e.g. 100)",
-        penPh: "Penalty / miss ₹", fDaily: "Daily", fWeekly: "Weekly", fMonthly: "Monthly",
-        skipSun: "Skip Sundays", createBtn: "Review & Save Loan",
-        previewEmpty: "Preview: Enter sanctioned amount, file charge, EMI, and count above.",
-        confirmTitle: "Confirm Loan Details",
-        confirmSub: "Review all details before saving to the ledger.",
-        editDraftBtn: "Edit",
-        confirmLoanBtn: "Confirm Loan",
-        lblName: "Borrower Name", lblPhone: "Phone", lblArea: "Area / Route", lblGuar: "Guarantor",
-        lblSanctioned: "Sanctioned", lblFileCharge: "File Charge", lblNetGiven: "Net Cash Given",
-        lblEmi: "Installment", lblCount: "Total Installments", lblPenalty: "Penalty / Miss",
-        lblFreq: "Frequency", lblSkipSun: "Skip Sundays", yes: "Yes", no: "No",
-        backupHint: "Export JSON every evening. Keep lending separate from shop books.",
-        expJson: "Export JSON", expCsv: "Loans CSV", expColsCsv: "Installments CSV", impJson: "Import JSON",
-        csvImportTitle: "Upload Past Ledger CSV (Trial)",
-        csvImportHint: "Upload Loans CSV first, then Installments CSV (links via loan_id or borrower name).",
-        impLoansCsv: "Upload Loans CSV", impColsCsv: "Upload Installments CSV",
-        tplLoans: "Loans Template", tplCols: "Installments Template",
-        syncHint: "Save Supabase URL, Publishable key, and login email/password.",
-        saveCfg: "Save", syncNow: "Sync Now", disPin: "Disable PIN",
-        fileChargeShort: "File Charge", netGiven: "Net Given", paid: "Paid", bal: "Bal", overdue: "Overdue",
-        cash: "+ Cash", upi: "+ UPI", custom: "Custom", pen: "+ Penalty", roll: "Rollover", close: "Rebate Close", wa: "WhatsApp",
-        empty: "No accounts found.",
-        receipt: (l, p, b) => `Receipt (${l.name}): Paid ₹${p}/${l.sanctioned} (${(p/l.emi).toFixed(1)}/${l.count}). Balance: ₹${b}.`
-      }
+<script>
+'use strict';
+
+const I18N = {
+  en: {
+    cashIn:'Cash In', upiIn:'UPI In', netGiven:'Net Given', pocket:'Pocket',
+    searchPh:'Search borrower, area…', allRoutes:'All Routes', overdueOnly:'Overdue Only',
+    daily:'Daily', weekly:'Weekly', monthly:'Monthly',
+    active:'Active', overdue:'Overdue', closed:'Closed', all:'All',
+    sortOverdue:'Highest Overdue', sortBalance:'Highest Balance', sortRoute:'By Route', sortName:'By Name',
+    borrowerName:'Borrower Name', phone:'Phone', area:'Area / Route', guarantor:'Guarantor',
+    sanctioned:'Sanctioned Amount', fileCharge:'File Charge', frequency:'Frequency', duration:'Installments',
+    perMissPenalty:'Per-Miss Penalty', skipSundays:'Skip Sundays (daily only)',
+    netCashHandover:'Net Cash Handed Over', createLoan:'Create Loan',
+    phBorrower:'e.g. Ramesh Kumar', phPhone:'10-digit number', phArea:'e.g. Sector 5',
+    phGuarantor:'Guarantor name', phAmount:'₹ amount', phCharge:'₹ file charge',
+    phPenalty:'₹ per miss', phDuration:'e.g. 60',
+    confirmLoanTitle:'Confirm Loan', confirmLoan:'Confirm Loan', edit:'Edit', cancel:'Cancel', save:'Save',
+    back:'Back', navRoutes:'Routes', navPending:'Pending', navNew:'New', navSettings:'Settings',
+    addCash:'+Cash', addUpi:'+UPI', addPenalty:'+Penalty',
+    rollover:'Rollover', rebateClose:'Rebate Close', whatsapp:'WhatsApp Receipt',
+    appearance:'Appearance', theme:'Theme', security:'Security', setPin:'Set PIN', pinSet:'Set', pinNotSet:'Not set',
+    dataPortability:'Data Portability', exportJson:'Export JSON', importJson:'Import JSON',
+    exportLoansCsv:'Export Loans CSV', exportCollCsv:'Export Collections CSV',
+    importLoansCsv:'Import Loans CSV', importCollCsv:'Import Collections CSV',
+    templateLoans:'Loans CSV Template', templateColl:'Collections CSV Template',
+    cloudSync:'Cloud Sync (Supabase)', sbUrl:'Project URL', sbKey:'Publishable Key',
+    sbEmail:'Email', sbPassword:'Password', syncNow:'Sync Now',
+    dangerZone:'Danger Zone', wipeData:'Wipe All Data', keepIsolated:'Keep lending data isolated from retail accounts',
+    unlock:'Unlock', skipPin:'Skip for now', setPinPrompt:'Set a 4–6 digit PIN', unlockPrompt:'Enter PIN', wrongPin:'Wrong PIN',
+    newPinPrompt:'New PIN (4–6 digits)', pinSaved:'PIN saved',
+    toastLoanCreated:'Loan created', toastPayment:'Payment recorded', toastRolloverDone:'Loan rolled over',
+    toastRebateDone:'Closed with rebate', toastExportDone:'Exported', toastImportDone:'Import complete',
+    toastSyncDone:'Sync complete', toastError:'Error',
+    emptyNoLoans:'No loans yet', emptyNoLoansSub:'Tap ＋ to create your first loan',
+    emptyNoResults:'No results', emptyNoResultsSub:'Try a different filter or search',
+    cash:'Cash', upi:'UPI', penalty:'Penalty', date:'Date', amount:'Amount', type:'Type',
+    history:'Payment History', sanctionedS:'Sanctioned', collected:'Collected',
+    balance:'Balance', overdueS:'Overdue', progressLbl:'Progress',
+    rolloverTitle:'Rollover Loan', rolloverDesc:'Close old balance and open a new loan after deducting old balance.',
+    newSanctioned:'New Sanctioned', newFileCharge:'New File Charge', newDuration:'New Installments',
+    newFrequency:'New Frequency', oldBalance:'Old Balance', netCashNew:'Net Cash to Hand Over',
+    rebateTitle:'Rebate Close', rebateDesc:'Apply rebate discount and final payment to close this loan.',
+    discount:'Discount', finalPayment:'Final Payment', totalSettle:'Total Settles',
+    importSummary:'Import Summary', rowsTotal:'Rows', rowsAdded:'Added', rowsSkipped:'Skipped', rowsFailed:'Failed',
+    ok:'OK', confirmClose:'Confirm Close', confirmRollover:'Confirm Rollover',
+    daysOverdue:'overdue', dueToday:'due today', upcoming:'on track', installments:'installments',
+    invalidAmount:'Enter a valid amount', alreadyClosed:'Loan already closed', pinRequired:'Set a PIN first',
+    negativeHandover:'Warning: net cash handover is negative'
+  },
+  hi: {
+    cashIn:'नकद आया', upiIn:'UPI आया', netGiven:'नकद दिया', pocket:'जेब',
+    searchPh:'नाम, एरिया खोजें…', allRoutes:'सभी रूट', overdueOnly:'सिर्फ़ बकाया',
+    daily:'दैनिक', weekly:'साप्ताहिक', monthly:'मासिक',
+    active:'चालू', overdue:'बकाया', closed:'बंद', all:'सभी',
+    sortOverdue:'सबसे ज़्यादा बकाया', sortBalance:'सबसे ज़्यादा राशि', sortRoute:'रूट से', sortName:'नाम से',
+    borrowerName:'कर्ज़दार का नाम', phone:'फ़ोन', area:'एरिया / रूट', guarantor:'गारंटर',
+    sanctioned:'स्वीकृत राशि', fileCharge:'फाइल चार्ज', frequency:'आवृत्ति', duration:'किस्तें',
+    perMissPenalty:'प्रति-चूक जुर्माना', skipSundays:'रविवार छोड़ें (सिर्फ़ दैनिक)',
+    netCashHandover:'हाथ में दी गई नकद', createLoan:'कर्ज़ बनाएँ',
+    phBorrower:'जैसे: रमेश कुमार', phPhone:'10 अंकों का नंबर', phArea:'जैसे: सेक्टर 5',
+    phGuarantor:'गारंटर का नाम', phAmount:'₹ राशि', phCharge:'₹ फाइल चार्ज',
+    phPenalty:'₹ प्रति चूक', phDuration:'जैसे: 60',
+    confirmLoanTitle:'कर्ज़ की पुष्टि', confirmLoan:'कर्ज़ पक्का करें', edit:'बदलें', cancel:'रद्द', save:'सेव',
+    back:'पीछे', navRoutes:'रूट', navPending:'बकाया', navNew:'नया', navSettings:'सेटिंग',
+    addCash:'+नकद', addUpi:'+UPI', addPenalty:'+जुर्माना',
+    rollover:'खाता पलट', rebateClose:'छूट पर बंद', whatsapp:'WhatsApp रसीद',
+    appearance:'दिखावट', theme:'थीम', security:'सुरक्षा', setPin:'पिन सेट करें', pinSet:'सेट', pinNotSet:'सेट नहीं',
+    dataPortability:'डेटा', exportJson:'JSON निर्यात', importJson:'JSON आयात',
+    exportLoansCsv:'कर्ज़ CSV निर्यात', exportCollCsv:'वसूली CSV निर्यात',
+    importLoansCsv:'कर्ज़ CSV आयात', importCollCsv:'वसूली CSV आयात',
+    templateLoans:'कर्ज़ CSV टेम्पलेट', templateColl:'वसूली CSV टेम्पलेट',
+    cloudSync:'क्लाउड सिंक (Supabase)', sbUrl:'प्रोजेक्ट URL', sbKey:'पब्लिशेबल की',
+    sbEmail:'ईमेल', sbPassword:'पासवर्ड', syncNow:'अब सिंक करें',
+    dangerZone:'खतरा', wipeData:'सारा डेटा मिटाएँ', keepIsolated:'कर्ज़ डेटा को दुकान खातों से अलग रखें',
+    unlock:'खोलें', skipPin:'बाद में', setPinPrompt:'4–6 अंकों का पिन सेट करें', unlockPrompt:'पिन डालें', wrongPin:'गलत पिन',
+    newPinPrompt:'नया पिन (4–6 अंक)', pinSaved:'पिन सेव हो गया',
+    toastLoanCreated:'कर्ज़ बन गया', toastPayment:'भुगतान दर्ज', toastRolloverDone:'खाता पलट गया',
+    toastRebateDone:'छूट पर बंद', toastExportDone:'निर्यात हो गया', toastImportDone:'आयात पूरा',
+    toastSyncDone:'सिंक पूरा', toastError:'त्रुटि',
+    emptyNoLoans:'अभी कोई कर्ज़ नहीं', emptyNoLoansSub:'पहला कर्ज़ बनाने के लिए ＋ दबाएँ',
+    emptyNoResults:'कोई परिणाम नहीं', emptyNoResultsSub:'दूसरा फ़िल्टर या खोज आज़माएँ',
+    cash:'नकद', upi:'UPI', penalty:'जुर्माना', date:'तारीख', amount:'राशि', type:'प्रकार',
+    history:'भुगतान इतिहास', sanctionedS:'स्वीकृत', collected:'जमा',
+    balance:'बकाया', overdueS:'बकाया', progressLbl:'प्रगति',
+    rolloverTitle:'खाता पलट', rolloverDesc:'पुराना बकाया घटाकर नया कर्ज़ खोलें।',
+    newSanctioned:'नई स्वीकृत', newFileCharge:'नया फाइल चार्ज', newDuration:'नई किस्तें',
+    newFrequency:'नई आवृत्ति', oldBalance:'पुराना बकाया', netCashNew:'हाथ में देने योग्य नकद',
+    rebateTitle:'छूट पर बंद', rebateDesc:'छूट और अंतिम भुगतान लगाकर कर्ज़ बंद करें।',
+    discount:'छूट', finalPayment:'अंतिम भुगतान', totalSettle:'कुल निपटान',
+    importSummary:'आयात सारांश', rowsTotal:'पंक्तियाँ', rowsAdded:'जोड़ी', rowsSkipped:'छोड़ी', rowsFailed:'विफल',
+    ok:'ठीक', confirmClose:'बंद करें', confirmRollover:'पलटें',
+    daysOverdue:'बकाया', dueToday:'आज देय', upcoming:'ठीक', installments:'किस्तें',
+    invalidAmount:'मान्य राशि डालें', alreadyClosed:'कर्ज़ पहले ही बंद', pinRequired:'पहले पिन सेट करें',
+    negativeHandover:'चेतावनी: हाथ में देने योग्य नकद ऋणात्मक है'
+  }
+};
+
+let LANG = 'en';
+const t = k => (I18N[LANG] && I18N[LANG][k]) || I18N.en[k] || k;
+const STORE_KEY = 'vasool.v1';
+let state = loadState();
+let editingFormData = null, currentLoanId = null, currentAmountCtx = null, currentActionCtx = null;
+
+function defaultState(){
+  return { lang:'en', theme:'amoled', loans:[], collections:[], pinHash:null, supabase:{ url:'', key:'', email:'', userId:null, token:null, lastSync:null } };
+}
+function loadState(){
+  try { const s = JSON.parse(localStorage.getItem(STORE_KEY)); return s ? { ...defaultState(), ...s, supabase: { ...defaultState().supabase, ...(s.supabase||{}) } } : defaultState(); }
+  catch { return defaultState(); }
+}
+function saveState(){ try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch { toast('Storage full'); } }
+function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,8); }
+function todayISO(){
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+function fmtINR(n){ return (n == null || Number.isNaN(Number(n))) ? '—' : '₹' + Math.round(Number(n)).toLocaleString('en-IN'); }
+function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+const getLoan = id => state.loans.find(l => l.id === id);
+const getCollections = loanId => state.collections.filter(c => c.loan_id === loanId).sort((a,b) => a.date.localeCompare(b.date));
+const getCollected = loanId => getCollections(loanId).reduce((s,c) => s + Number(c.amount||0), 0);
+
+function dueInstallments(loan, asOf){
+  if (!loan.created_at || !loan.installments_count) return 0;
+  const start = new Date(loan.created_at + 'T00:00:00');
+  const end = new Date(asOf + 'T23:59:59');
+  const interval = loan.frequency === 'weekly' ? 7 : loan.frequency === 'monthly' ? 30 : 1;
+  let count = 0, cursor = new Date(start);
+  for (let i = 0; i < loan.installments_count; i++){
+    if (loan.frequency === 'daily' && loan.skip_sundays) do { cursor.setDate(cursor.getDate() + 1); } while (cursor.getDay() === 0);
+    else if (loan.frequency === 'monthly') cursor.setMonth(cursor.getMonth() + 1);
+    else cursor.setDate(cursor.getDate() + interval);
+    if (cursor <= end) count++; else break;
+  }
+  return count;
+}
+function loanStats(loan){
+  const collected = getCollected(loan.id);
+  const sanctioned = Number(loan.sanctioned) || 0;
+  const rebate = Number(loan.rebate_discount) || 0;
+  const balance = Math.max(0, sanctioned - collected - rebate);
+  const instSize = loan.installments_count > 0 ? sanctioned / loan.installments_count : 0;
+  const dueAmount = dueInstallments(loan, todayISO()) * instSize;
+  const overdue = loan.status === 'closed' ? 0 : Math.max(0, dueAmount - collected);
+  const progress = sanctioned > 0 ? Math.min(1, (collected + rebate) / sanctioned) : 0;
+  return { collected, sanctioned, rebate, balance, instSize, dueAmount, overdue, progress };
+}
+function loanStatus(loan){
+  if (loan.status === 'closed') return 'closed';
+  return loanStats(loan).overdue > 0.5 ? 'overdue' : 'active';
+}
+function nextAreaList(){
+  const areas = [...new Set(state.loans.map(l => l.area).filter(Boolean))];
+  document.getElementById('areaList').innerHTML = areas.map(a => `<option value="${esc(a)}">`).join('');
+}
+
+let routeFilter = 'all', routeSearch = '';
+function renderRoutes(){
+  const td = todayISO();
+  const cash = state.collections.filter(c => c.date === td && c.type === 'cash').reduce((s,c) => s + Number(c.amount||0), 0);
+  const upi = state.collections.filter(c => c.date === td && c.type === 'upi').reduce((s,c) => s + Number(c.amount||0), 0);
+  const given = state.loans.filter(l => l.created_at === td).reduce((s,l) => s + (Number(l.sanctioned||0) - Number(l.file_charge||0)), 0);
+  document.getElementById('kpiCash').textContent = fmtINR(cash);
+  document.getElementById('kpiUpi').textContent = fmtINR(upi);
+  document.getElementById('kpiGiven').textContent = fmtINR(given);
+  document.getElementById('kpiPocket').textContent = fmtINR(cash - given);
+
+  let loans = state.loans.filter(l => l.status !== 'closed');
+  if (routeFilter === 'overdue') loans = loans.filter(l => loanStatus(l) === 'overdue');
+  else if (['daily','weekly','monthly'].includes(routeFilter)) loans = loans.filter(l => l.frequency === routeFilter);
+  if (routeSearch){
+    const q = routeSearch.toLowerCase();
+    loans = loans.filter(l => (l.borrower_name||'').toLowerCase().includes(q) || (l.area||'').toLowerCase().includes(q) || (l.phone||'').includes(q));
+  }
+  loans.sort((a,b) => loanStats(b).overdue - loanStats(a).overdue);
+
+  const el = document.getElementById('routeList');
+  if (!loans.length){
+    el.innerHTML = `<div class="empty"><div class="ico">📭</div><div>${esc(t('emptyNoLoans'))}</div><div style="font-size:13px;margin-top:6px">${esc(t('emptyNoLoansSub'))}</div></div>`;
+    return;
+  }
+  el.innerHTML = loans.map(loan => {
+    const st = loanStats(loan), status = loanStatus(loan), isOd = status === 'overdue';
+    const dueLabel = isOd ? `${fmtINR(st.overdue)} ${t('daysOverdue')}` : (st.dueAmount > st.collected ? `${fmtINR(st.dueAmount - st.collected)} ${t('dueToday')}` : t('upcoming'));
+    return `<div class="lcard ${isOd?'overdue':''}" data-loan="${loan.id}">
+      <div class="lcard-head">
+        <div style="flex:1;min-width:0">
+          <div class="lcard-name">${esc(loan.borrower_name||'—')}</div>
+          <div class="lcard-sub">${esc(loan.area||'—')} · ${esc(t(loan.frequency))} · ${loan.installments_count||0} ${t('installments')}</div>
+          <div class="lcard-badges"><span class="badge freq">${esc(t(loan.frequency))}</span><span class="badge ${status}">${esc(t(status))}</span></div>
+        </div>
+        <div class="lcard-money"><div class="bal">${fmtINR(st.balance)}</div><div class="due ${isOd?'od':''}">${esc(dueLabel)}</div></div>
+      </div>
+      <div class="progress"><div style="width:${Math.round(st.progress*100)}%"></div></div>
+      <div class="quick-pay">
+        <button class="qbtn cash" data-pay="cash" data-loan="${loan.id}">${esc(t('addCash'))}</button>
+        <button class="qbtn upi" data-pay="upi" data-loan="${loan.id}">${esc(t('addUpi'))}</button>
+        <button class="qbtn pen" data-pay="penalty" data-loan="${loan.id}">${esc(t('addPenalty'))}</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+let pendingFilter = 'active', pendingSort = 'overdue', pendingSearch = '';
+function renderPending(){
+  let loans = [...state.loans];
+  if (pendingFilter === 'active') loans = loans.filter(l => loanStatus(l) === 'active');
+  else if (pendingFilter === 'overdue') loans = loans.filter(l => loanStatus(l) === 'overdue');
+  else if (pendingFilter === 'closed') loans = loans.filter(l => l.status === 'closed');
+  if (pendingSearch){
+    const q = pendingSearch.toLowerCase();
+    loans = loans.filter(l => (l.borrower_name||'').toLowerCase().includes(q) || (l.area||'').toLowerCase().includes(q) || (l.phone||'').includes(q));
+  }
+  loans.sort((a,b) => pendingSort === 'overdue' ? loanStats(b).overdue - loanStats(a).overdue
+    : pendingSort === 'balance' ? loanStats(b).balance - loanStats(a).balance
+    : pendingSort === 'route' ? (a.area||'').localeCompare(b.area||'')
+    : (a.borrower_name||'').localeCompare(b.borrower_name||''));
+
+  const el = document.getElementById('pendingList');
+  if (!loans.length){
+    el.innerHTML = `<div class="empty"><div class="ico">🔍</div><div>${esc(t('emptyNoResults'))}</div><div style="font-size:13px;margin-top:6px">${esc(t('emptyNoResultsSub'))}</div></div>`;
+    return;
+  }
+  el.innerHTML = loans.map(loan => {
+    const st = loanStats(loan), status = loanStatus(loan);
+    return `<div class="lcard" data-loan="${loan.id}">
+      <div class="lcard-head">
+        <div style="flex:1;min-width:0"><div class="lcard-name">${esc(loan.borrower_name||'—')}</div><div class="lcard-sub">${esc(loan.area||'—')} · ${esc(t(loan.frequency))} · ${esc(t(status))}</div></div>
+        <div class="lcard-money"><div class="bal">${fmtINR(st.balance)}</div><div class="due">${fmtINR(st.collected)} / ${fmtINR(st.sanctioned)}</div></div>
+      </div>
+      <div class="progress"><div style="width:${Math.round(st.progress*100)}%"></div></div>
+    </div>`;
+  }).join('');
+}
+
+function renderDetail(loanId){
+  const loan = getLoan(loanId);
+  if (!loan){ showView('routes'); return; }
+  currentLoanId = loanId;
+  const st = loanStats(loan), collections = getCollections(loanId);
+  const histRows = collections.length ? collections.slice().reverse().map(c => {
+    const isSun = new Date(c.date + 'T00:00:00').getDay() === 0;
+    const typeLabel = c.type === 'cash' ? t('cash') : c.type === 'upi' ? t('upi') : t('penalty');
+    return `<tr class="${isSun?'sunday':''}"><td>${esc(c.date)}${isSun?' ☀':''}</td><td>${esc(typeLabel)}</td><td class="amt ${esc(c.type)}">${fmtINR(c.amount)}</td></tr>`;
+  }).join('') : `<tr><td colspan="3" style="text-align:center;color:var(--text-muted);padding:20px">—</td></tr>`;
+
+  document.getElementById('detailContent').innerHTML = `
+    <div class="detail-header">
+      <div class="detail-name">${esc(loan.borrower_name||'—')}</div>
+      <div class="detail-meta">${esc(loan.area||'—')} · ${esc(loan.phone||'—')} ${loan.guarantor ? `· ${esc(t('guarantor'))}: ${esc(loan.guarantor)}` : ''}</div>
+      <div class="stat-grid">
+        <div class="stat"><div class="l">${esc(t('sanctionedS'))}</div><div class="v">${fmtINR(st.sanctioned)}</div></div>
+        <div class="stat"><div class="l">${esc(t('collected'))}</div><div class="v" style="color:var(--cash)">${fmtINR(st.collected)}</div></div>
+        <div class="stat"><div class="l">${esc(t('balance'))}</div><div class="v">${fmtINR(st.balance)}</div></div>
+        <div class="stat"><div class="l">${esc(t('overdueS'))}</div><div class="v" style="color:var(--danger)">${fmtINR(st.overdue)}</div></div>
+      </div>
+      <div class="progress" style="margin-top:12px"><div style="width:${Math.round(st.progress*100)}%"></div></div>
+      <div style="font-size:11px;color:var(--text-dim);margin-top:5px">${esc(t('progressLbl'))}: ${Math.round(st.progress*100)}%</div>
+    </div>
+    <div class="action-row">
+      <button class="action-btn" id="detailPay">${esc(t('addCash'))} / ${esc(t('addUpi'))}</button>
+      <button class="action-btn" id="detailRollover">${esc(t('rollover'))}</button>
+      <button class="action-btn" id="detailRebate">${esc(t('rebateClose'))}</button>
+      <button class="action-btn" id="detailWhatsapp">${esc(t('whatsapp'))}</button>
+    </div>
+    <div class="section">
+      <h3>${esc(t('history'))}</h3>
+      <table class="history-table"><thead><tr><th>${esc(t('date'))}</th><th>${esc(t('type'))}</th><th style="text-align:right">${esc(t('amount'))}</th></tr></thead><tbody>${histRows}</tbody></table>
+    </div>`;
+  document.getElementById('detailPay').onclick = () => openAmountSheet(loanId, 'cash');
+  document.getElementById('detailRollover').onclick = () => openRollover(loanId);
+  document.getElementById('detailRebate').onclick = () => openRebate(loanId);
+  document.getElementById('detailWhatsapp').onclick = () => sendWhatsapp(loanId);
+}
+
+function openAmountSheet(loanId, type){
+  const loan = getLoan(loanId);
+  if (!loan) return;
+  if (loan.status === 'closed'){ toast(t('alreadyClosed')); return; }
+  currentAmountCtx = { loanId, type };
+  const st = loanStats(loan);
+  document.getElementById('amountTitle').textContent = type === 'cash' ? t('addCash') : type === 'upi' ? t('addUpi') : t('addPenalty');
+  const instSize = Math.round(st.instSize) || 100;
+  document.getElementById('amountInput').value = type === 'penalty' ? (loan.per_miss_penalty || '') : instSize;
+  document.getElementById('amountChips').innerHTML = [instSize, 500, 1000, 2000].map(v => `<button class="qa-btn" data-qa="${v}">${fmtINR(v)}</button>`).join('');
+  document.querySelectorAll('#amountChips .qa-btn').forEach(b => b.onclick = () => { document.getElementById('amountInput').value = b.dataset.qa; });
+  showModal('amountModal');
+}
+document.getElementById('amountSave').onclick = () => {
+  const amt = Number(document.getElementById('amountInput').value);
+  if (!amt || amt <= 0){ toast(t('invalidAmount')); return; }
+  const { loanId, type } = currentAmountCtx;
+  state.collections.push({ id: uid(), loan_id: loanId, amount: amt, type, date: todayISO(), note: '', updated_at: new Date().toISOString() });
+  const loan = getLoan(loanId);
+  if (loan && loanStats(loan).balance <= 0.5){ loan.status = 'closed'; loan.updated_at = new Date().toISOString(); }
+  saveState(); hideModal('amountModal'); toast(t('toastPayment')); refreshAll();
+  if (currentLoanId === loanId && document.getElementById('view-detail').classList.contains('active')) renderDetail(loanId);
+};
+document.getElementById('amountCancel').onclick = () => hideModal('amountModal');
+
+function updateNetPreview(){
+  const s = Number(document.querySelector('[name=sanctioned]').value) || 0;
+  const f = Number(document.querySelector('[name=file_charge]').value) || 0;
+  document.getElementById('netPreview').textContent = (s || f) ? fmtINR(s - f) : '—';
+}
+document.querySelectorAll('#loanForm input').forEach(inp => inp.addEventListener('input', updateNetPreview));
+
+document.getElementById('loanForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const fd = new FormData(e.target);
+  const data = {
+    borrower_name: (fd.get('borrower_name')||'').trim(),
+    phone: (fd.get('phone')||'').trim(),
+    area: (fd.get('area')||'').trim(),
+    guarantor: (fd.get('guarantor')||'').trim(),
+    sanctioned: Number(fd.get('sanctioned')) || 0,
+    file_charge: Number(fd.get('file_charge')) || 0,
+    frequency: fd.get('frequency') || 'daily',
+    installments_count: Number(fd.get('installments_count')) || 0,
+    per_miss_penalty: Number(fd.get('per_miss_penalty')) || 0,
+    skip_sundays: !!fd.get('skip_sundays')
+  };
+  if (!data.borrower_name || !data.sanctioned || !data.installments_count){ toast(t('toastError')); return; }
+  editingFormData = data;
+  const net = data.sanctioned - data.file_charge;
+  document.getElementById('confirmBody').innerHTML = `
+    <div class="confirm-row"><span class="k">${esc(t('borrowerName'))}</span><span class="v">${esc(data.borrower_name)}</span></div>
+    <div class="confirm-row"><span class="k">${esc(t('phone'))}</span><span class="v">${esc(data.phone||'—')}</span></div>
+    <div class="confirm-row"><span class="k">${esc(t('area'))}</span><span class="v">${esc(data.area||'—')}</span></div>
+    <div class="confirm-row"><span class="k">${esc(t('guarantor'))}</span><span class="v">${esc(data.guarantor||'—')}</span></div>
+    <div class="confirm-row"><span class="k">${esc(t('sanctioned'))}</span><span class="v">${fmtINR(data.sanctioned)}</span></div>
+    <div class="confirm-row"><span class="k">${esc(t('fileCharge'))}</span><span class="v">${fmtINR(data.file_charge)}</span></div>
+    <div class="confirm-row"><span class="k">${esc(t('frequency'))}</span><span class="v">${esc(t(data.frequency))}</span></div>
+    <div class="confirm-row"><span class="k">${esc(t('duration'))}</span><span class="v">${data.installments_count}</span></div>
+    <div class="confirm-row" style="border-top:2px solid var(--accent);margin-top:10px;padding-top:12px">
+      <span class="k">${esc(t('netCashHandover'))}</span><span class="v" style="color:var(--accent);font-size:18px">${fmtINR(net)}</span>
+    </div>`;
+  showModal('confirmModal');
+});
+document.getElementById('confirmEdit').onclick = () => hideModal('confirmModal');
+document.getElementById('confirmSave').onclick = () => {
+  if (!editingFormData) return;
+  state.loans.push({ id: uid(), ...editingFormData, rebate_discount: 0, created_at: todayISO(), status: 'active', refinanced_from_id: null, updated_at: new Date().toISOString() });
+  editingFormData = null; saveState(); hideModal('confirmModal'); document.getElementById('loanForm').reset(); updateNetPreview(); nextAreaList();
+  toast(t('toastLoanCreated')); refreshAll(); showView('routes');
+};
+
+function openRollover(loanId){
+  const loan = getLoan(loanId);
+  if (!loan || loan.status === 'closed'){ toast(t('alreadyClosed')); return; }
+  currentActionCtx = { loanId, kind: 'rollover' };
+  const st = loanStats(loan);
+  document.getElementById('actionTitle').textContent = t('rolloverTitle');
+  document.getElementById('actionBody').innerHTML = `
+    <p style="font-size:12px;color:var(--text-dim);margin:0 0 12px">${esc(t('rolloverDesc'))}</p>
+    <div class="confirm-row"><span class="k">${esc(t('oldBalance'))}</span><span class="v">${fmtINR(st.balance)}</span></div>
+    <div class="form-row" style="margin-top:12px"><label>${esc(t('newSanctioned'))}</label><input id="rvSanctioned" type="number" inputmode="decimal"></div>
+    <div class="form-row"><label>${esc(t('newFileCharge'))}</label><input id="rvFileCharge" type="number" inputmode="decimal"></div>
+    <div class="form-row"><label>${esc(t('newDuration'))}</label><input id="rvDuration" type="number" inputmode="numeric"></div>
+    <div class="form-row"><label>${esc(t('newFrequency'))}</label><select id="rvFrequency"><option value="daily">${esc(t('daily'))}</option><option value="weekly">${esc(t('weekly'))}</option><option value="monthly">${esc(t('monthly'))}</option></select></div>
+    <div class="preview"><div><div class="lbl">${esc(t('netCashNew'))}</div><div class="val" id="rvNet">—</div><div class="warn" id="rvWarn"></div></div></div>`;
+  const upd = () => {
+    const s = Number(document.getElementById('rvSanctioned').value) || 0;
+    const f = Number(document.getElementById('rvFileCharge').value) || 0;
+    const net = s - f - st.balance;
+    document.getElementById('rvNet').textContent = fmtINR(net);
+    document.getElementById('rvWarn').textContent = net < 0 ? t('negativeHandover') : '';
+  };
+  ['rvSanctioned','rvFileCharge'].forEach(id => document.getElementById(id).addEventListener('input', upd));
+  document.getElementById('actionSave').textContent = t('confirmRollover');
+  showModal('actionModal');
+}
+
+function openRebate(loanId){
+  const loan = getLoan(loanId);
+  if (!loan || loan.status === 'closed'){ toast(t('alreadyClosed')); return; }
+  currentActionCtx = { loanId, kind: 'rebate' };
+  const st = loanStats(loan);
+  document.getElementById('actionTitle').textContent = t('rebateTitle');
+  document.getElementById('actionBody').innerHTML = `
+    <p style="font-size:12px;color:var(--text-dim);margin:0 0 12px">${esc(t('rebateDesc'))}</p>
+    <div class="confirm-row"><span class="k">${esc(t('balance'))}</span><span class="v">${fmtINR(st.balance)}</span></div>
+    <div class="form-row" style="margin-top:12px"><label>${esc(t('discount'))}</label><input id="rbDiscount" type="number" inputmode="decimal"></div>
+    <div class="form-row"><label>${esc(t('finalPayment'))}</label><input id="rbPayment" type="number" inputmode="decimal"></div>
+    <div class="confirm-row" style="border-top:2px solid var(--accent);margin-top:10px;padding-top:12px"><span class="k">${esc(t('totalSettle'))}</span><span class="v" id="rbTotal">—</span></div>`;
+  const upd = () => {
+    const d = Number(document.getElementById('rbDiscount').value) || 0;
+    const p = Number(document.getElementById('rbPayment').value) || 0;
+    document.getElementById('rbTotal').textContent = `${fmtINR(d + p)} / ${fmtINR(st.balance)}`;
+  };
+  ['rbDiscount','rbPayment'].forEach(id => document.getElementById(id).addEventListener('input', upd));
+  document.getElementById('actionSave').textContent = t('confirmClose');
+  showModal('actionModal');
+}
+
+document.getElementById('actionSave').onclick = () => {
+  if (!currentActionCtx) return;
+  const { loanId, kind } = currentActionCtx;
+  const loan = getLoan(loanId);
+  if (!loan) return;
+  const nowIso = new Date().toISOString();
+
+  if (kind === 'rollover'){
+    const st = loanStats(loan);
+    const newSanctioned = Number(document.getElementById('rvSanctioned').value) || 0;
+    const newFileCharge = Number(document.getElementById('rvFileCharge').value) || 0;
+    const newDuration = Number(document.getElementById('rvDuration').value) || 0;
+    const newFrequency = document.getElementById('rvFrequency').value;
+    if (!newSanctioned || !newDuration){ toast(t('toastError')); return; }
+    loan.status = 'closed'; loan.updated_at = nowIso;
+    const newLoan = {
+      id: uid(), borrower_name: loan.borrower_name, phone: loan.phone, area: loan.area, guarantor: loan.guarantor,
+      sanctioned: newSanctioned, file_charge: newFileCharge, rebate_discount: 0,
+      frequency: newFrequency, installments_count: newDuration, per_miss_penalty: loan.per_miss_penalty || 0,
+      skip_sundays: !!loan.skip_sundays, created_at: todayISO(), status: 'active', refinanced_from_id: loanId, updated_at: nowIso
     };
-
-    const t = (k) => I18N[lang][k] || I18N.en[k] || k;
-    const today = () => new Date().toISOString().slice(0, 10);
-    const esc = (s) => String(s || "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
-
-    function openDrawer() { document.getElementById("drawer").classList.add("open"); document.getElementById("scrim").classList.add("open"); }
-    function closeDrawer() { document.getElementById("drawer").classList.remove("open"); document.getElementById("scrim").classList.remove("open"); }
-
-    function goPage(page) {
-      currentPage = page;
-      document.querySelectorAll(".page").forEach(p => p.classList.toggle("active", p.id === "page-" + page));
-      document.querySelectorAll(".nav-item, .bnav-btn").forEach(b => b.classList.toggle("active", b.dataset.page === page));
-      const headings = { route: t("navRoute"), pending: t("navPending"), add: t("navAdd"), reports: t("navReports"), settings: t("navSettings") };
-      document.getElementById("pageHeading").textContent = headings[page] || t("navRoute");
-      if (page === "settings") {
-        document.getElementById("sbUrl").value = cfg.sbUrl || "";
-        document.getElementById("sbKey").value = cfg.sbKey || "";
-        document.getElementById("sbEmail").value = cfg.email || "";
-      }
-      closeDrawer();
-      render();
+    if (st.balance > 0){
+      state.collections.push({ id: uid(), loan_id: loanId, amount: st.balance, type: 'cash', date: todayISO(), note: `rollover_to:${newLoan.id}`, updated_at: nowIso });
     }
+    state.loans.push(newLoan);
+    saveState(); hideModal('actionModal'); toast(t('toastRolloverDone')); refreshAll(); renderDetail(newLoan.id);
+    return;
+  }
+  if (kind === 'rebate'){
+    const discount = Number(document.getElementById('rbDiscount').value) || 0;
+    const payment = Number(document.getElementById('rbPayment').value) || 0;
+    if (payment > 0) state.collections.push({ id: uid(), loan_id: loanId, amount: payment, type: 'cash', date: todayISO(), note: 'rebate_close', updated_at: nowIso });
+    loan.rebate_discount = (Number(loan.rebate_discount) || 0) + discount;
+    loan.status = 'closed'; loan.updated_at = nowIso;
+    saveState(); hideModal('actionModal'); toast(t('toastRebateDone')); refreshAll(); renderDetail(loanId);
+  }
+};
+document.getElementById('actionCancel').onclick = () => hideModal('actionModal');
 
-    function toggleLang() {
-      lang = lang === "hi" ? "en" : "hi";
-      localStorage.setItem("vasool_lang_v1", lang);
-      applyLabels();
-      goPage(currentPage);
-      if (pendingLoanDraft && document.getElementById("confirmLoanModal").classList.contains("open")) {
-        renderConfirmLoanDialog();
-      }
-    }
+function sendWhatsapp(loanId){
+  const loan = getLoan(loanId); if (!loan) return;
+  const st = loanStats(loan);
+  const dateStr = new Date().toLocaleDateString(LANG === 'hi' ? 'hi-IN' : 'en-IN', { day:'numeric', month:'short', year:'numeric' });
+  const msg = LANG === 'hi'
+    ? `*वसूली*\nकर्ज़दार: ${loan.borrower_name}\nस्वीकृत: ₹${st.sanctioned}\nजमा: ₹${st.collected}\nबकाया: ₹${st.balance}\nतारीख: ${dateStr}`
+    : `*Vasool*\nBorrower: ${loan.borrower_name}\nSanctioned: ₹${st.sanctioned}\nCollected: ₹${st.collected}\nBalance: ₹${st.balance}\nDate: ${dateStr}`;
+  const digits = (loan.phone||'').replace(/\D/g,'').replace(/^0+/,'').replace(/^91(?=\d{10}$)/,'');
+  window.open(digits ? `https://wa.me/91${digits}?text=${encodeURIComponent(msg)}` : `https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
+}
 
-    function applyLabels() {
-      document.documentElement.lang = lang;
-      document.querySelectorAll("[data-i18n]").forEach(el => el.textContent = t(el.dataset.i18n));
-      document.getElementById("langChip").textContent = t("langChip");
-      document.getElementById("syncStatus").textContent = t("syncReady");
-      document.getElementById("drawerTitle").textContent = "Vasool PWA";
-      document.getElementById("drawerSub").textContent = lang === "hi" ? "डेली • वीकली • मंथली" : "Daily • Weekly • Monthly";
-      document.getElementById("drawerLock").textContent = t("drawerLock");
-      document.getElementById("lockTitle").textContent = t("lockTitle");
-      document.getElementById("pinInput").placeholder = t("pinPh");
-      document.getElementById("unlockBtn").textContent = t("unlock");
-      document.getElementById("routeSearch").placeholder = t("searchPh");
-      document.getElementById("accSearch").placeholder = t("searchPh");
-      for (const [id, k] of [["rfAll","rfAll"],["rfDue","rfDue"],["rfDaily","rfDaily"],["rfWeekly","rfWeekly"],["rfMonthly","rfMonthly"],
-        ["asActive","asActive"],["asDue","asDue"],["asClosed","asClosed"],["asAll","asAll"],
-        ["sortDue","sortDue"],["sortBal","sortBal"],["sortRoute","sortRoute"],["sortName","sortName"],
-        ["fDaily","fDaily"],["fWeekly","fWeekly"],["fMonthly","fMonthly"]]) {
-        document.getElementById(id).textContent = t(k);
-      }
-      document.getElementById("name").placeholder = t("namePh");
-      document.getElementById("phone").placeholder = t("phonePh");
-      document.getElementById("area").placeholder = t("areaPh");
-      document.getElementById("guarantor").placeholder = t("guarPh");
-      document.getElementById("sanctioned").placeholder = t("sanctionedPh");
-      document.getElementById("fileCharge").placeholder = t("fileChargePh");
-      document.getElementById("emi").placeholder = t("emiPh");
-      document.getElementById("count").placeholder = t("countPh");
-      document.getElementById("penalty").placeholder = t("penPh");
-      document.getElementById("skipSunTxt").textContent = t("skipSun");
-      document.getElementById("createBtn").textContent = t("createBtn");
-      document.getElementById("confirmTitle").textContent = t("confirmTitle");
-      document.getElementById("confirmSub").textContent = t("confirmSub");
-      document.getElementById("editDraftBtn").textContent = t("editDraftBtn");
-      document.getElementById("confirmLoanBtn").textContent = t("confirmLoanBtn");
-      document.getElementById("backupHint").textContent = t("backupHint");
-      document.getElementById("expJsonBtn").textContent = t("expJson");
-      document.getElementById("expCsvBtn").textContent = t("expCsv");
-      document.getElementById("expColsCsvBtn").textContent = t("expColsCsv");
-      document.getElementById("impJsonTxt").textContent = t("impJson");
-      document.getElementById("csvImportTitle").textContent = t("csvImportTitle");
-      document.getElementById("csvImportHint").textContent = t("csvImportHint");
-      document.getElementById("impLoansCsvTxt").textContent = t("impLoansCsv");
-      document.getElementById("impColsCsvTxt").textContent = t("impColsCsv");
-      document.getElementById("tplLoansBtn").textContent = t("tplLoans");
-      document.getElementById("tplColsBtn").textContent = t("tplCols");
-      document.getElementById("syncHint").textContent = t("syncHint");
-      document.getElementById("saveCfgBtn").textContent = t("saveCfg");
-      document.getElementById("syncNowBtn").textContent = t("syncNow");
-      document.getElementById("disPinBtn").textContent = t("disPin");
-      updatePreview();
-    }
+function download(filename, content, mime){
+  const blob = new Blob([content], { type: mime || 'text/plain;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+document.getElementById('exportJsonBtn').onclick = () => { download(`vasool-backup-${todayISO()}.json`, JSON.stringify(state, null, 2), 'application/json'); toast(t('toastExportDone')); };
+document.getElementById('importJsonBtn').onclick = () => document.getElementById('importJsonFile').click();
+document.getElementById('importJsonFile').onchange = e => {
+  const file = e.target.files[0]; if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const parsed = JSON.parse(reader.result);
+      if (!Array.isArray(parsed.loans) || !Array.isArray(parsed.collections)) throw new Error('Invalid');
+      if (!confirm('Replace current data with imported backup?')) return;
+      state.loans = parsed.loans; state.collections = parsed.collections;
+      saveState(); refreshAll(); toast(t('toastImportDone'));
+    } catch { toast(t('toastError')); }
+  };
+  reader.readAsText(file); e.target.value = '';
+};
 
-    function updatePreview() {
-      const el = document.getElementById("loanPreview");
-      const sRaw = document.getElementById("sanctioned").value;
-      const fRaw = document.getElementById("fileCharge").value;
-      const emiRaw = document.getElementById("emi").value;
-      const cntRaw = document.getElementById("count").value;
-      if (sRaw === "" && fRaw === "" && emiRaw === "" && cntRaw === "") {
-        el.classList.add("empty");
-        el.textContent = t("previewEmpty");
-        return;
-      }
-      const s = +sRaw || 0;
-      const f = +fRaw || 0;
-      const emi = +emiRaw || 0;
-      const cnt = +cntRaw || 0;
-      const net = s - f;
-      el.classList.remove("empty");
-      el.textContent = lang === "hi"
-        ? `पूर्वावलोकन: हाथ में नकद ₹${net} | फाइल चार्ज ₹${f} | कुल वसूली ₹${s} | योजना: ₹${emi} × ${cnt}`
-        : `Preview: Net Cash Handover ₹${net} | File Charge ₹${f} | Receivable ₹${s} | Plan: ₹${emi} × ${cnt}`;
-    }
+const csvEscape = v => /[",\r\n]/.test(String(v ?? '')) ? `"${String(v ?? '').replace(/"/g,'""')}"` : String(v ?? '');
+const toCSV = rows => rows.map(r => r.map(csvEscape).join(',')).join('\r\n') + '\r\n';
+function parseCSV(text){
+  const rows = []; let row = [], field = '', inQ = false;
+  for (let i = 0; i < text.length; i++){
+    const ch = text[i];
+    if (inQ){ if (ch === '"' && text[i+1] === '"'){ field += '"'; i++; } else if (ch === '"') inQ = false; else field += ch; }
+    else if (ch === '"') inQ = true;
+    else if (ch === ','){ row.push(field); field = ''; }
+    else if (ch === '\n'){ row.push(field); rows.push(row); row = []; field = ''; }
+    else if (ch !== '\r') field += ch;
+  }
+  if (field || row.length){ row.push(field); rows.push(row); }
+  return rows.filter(r => r.some(c => c !== ''));
+}
+const LOAN_ALIASES = {
+  id:['id','loan_id'], borrower_name:['borrower_name','name','borrower','party'], phone:['phone','mobile'],
+  area:['area','route','area_route'], guarantor:['guarantor'], sanctioned:['sanctioned','amount','principal_sanctioned'],
+  file_charge:['file_charge','advance','advance_interest'], frequency:['frequency','freq'],
+  installments_count:['installments_count','installments','total_installments'], per_miss_penalty:['per_miss_penalty','penalty'],
+  skip_sundays:['skip_sundays','skip_sunday'], created_at:['created_at','date','start_date'], rebate_discount:['rebate_discount','discount'], status:['status']
+};
+const COLL_ALIASES = {
+  id:['id','collection_id'], loan_id:['loan_id','loanid'], borrower_name:['borrower_name','name'],
+  amount:['amount','amt'], type:['type','mode','entry_type'], date:['date','collected_date'], note:['note','remark']
+};
+function mapRow(header, values, aliases){
+  const out = {};
+  for (const [k, keys] of Object.entries(aliases)){
+    const idx = header.findIndex(h => keys.includes(h.toLowerCase().trim()));
+    if (idx >= 0) out[k] = values[idx];
+  }
+  return out;
+}
 
-    function saveDb() { localStorage.setItem(DB_KEY, JSON.stringify(db)); render(); }
+function exportLoansCsv(){
+  const rows = [['loan_id','borrower_name','phone','area','guarantor','sanctioned','file_charge','rebate_discount','frequency','installments_count','skip_sundays','per_miss_penalty','created_at','status']];
+  state.loans.forEach(l => rows.push([l.id,l.borrower_name||'',l.phone||'',l.area||'',l.guarantor||'',l.sanctioned||0,l.file_charge||0,l.rebate_discount||0,l.frequency||'daily',l.installments_count||0,l.skip_sundays?1:0,l.per_miss_penalty||0,l.created_at||'',l.status||'active']));
+  download(`vasool-loans-${todayISO()}.csv`, toCSV(rows), 'text/csv'); toast(t('toastExportDone'));
+}
+function exportCollCsv(){
+  const rows = [['id','loan_id','borrower_name','amount','type','date','note']];
+  state.collections.forEach(c => { const l = getLoan(c.loan_id); rows.push([c.id,c.loan_id,l?l.borrower_name:'',c.amount||0,c.type||'cash',c.date||'',c.note||'']); });
+  download(`vasool-collections-${todayISO()}.csv`, toCSV(rows), 'text/csv'); toast(t('toastExportDone'));
+}
+document.getElementById('exportLoansCsvBtn').onclick = exportLoansCsv;
+document.getElementById('exportCollCsvBtn').onclick = exportCollCsv;
+document.getElementById('importLoansCsvBtn').onclick = () => document.getElementById('importLoansCsvFile').click();
+document.getElementById('importCollCsvBtn').onclick = () => document.getElementById('importCollCsvFile').click();
 
-    async function sha256(txt) {
-      const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(txt));
-      return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
-    }
-    async function saveConfig() {
-      cfg.sbUrl = document.getElementById("sbUrl").value.trim().replace(/\/+$/, "");
-      cfg.sbKey = document.getElementById("sbKey").value.trim();
-      cfg.email = document.getElementById("sbEmail").value.trim();
-      const pass = document.getElementById("sbPass").value;
-      if (pass) cfg.password = pass;
-      const pin = document.getElementById("newPin").value.trim();
-      if (pin) cfg.pinHash = await sha256(pin);
-      localStorage.setItem(CFG_KEY, JSON.stringify(cfg));
-      document.getElementById("newPin").value = "";
-      alert(lang === "hi" ? "सेव हो गया।" : "Saved.");
-    }
-    function clearPin() { cfg.pinHash = ""; localStorage.setItem(CFG_KEY, JSON.stringify(cfg)); alert("PIN cleared."); }
-    function lockNow() { sessionUnlocked = false; closeDrawer(); checkPinGate(); }
-    function checkPinGate() {
-      const el = document.getElementById("lockScreen");
-      if (cfg.pinHash && !sessionUnlocked) { el.classList.add("show"); document.getElementById("pinInput").focus(); }
-      else el.classList.remove("show");
-    }
-    async function unlockPin() {
-      if (await sha256(document.getElementById("pinInput").value.trim()) === cfg.pinHash) {
-        sessionUnlocked = true; document.getElementById("pinInput").value = ""; document.getElementById("pinMsg").textContent = ""; checkPinGate();
-      } else document.getElementById("pinMsg").textContent = t("wrongPin");
-    }
-
-    function openConfirmLoanDialog(e) {
-      e.preventDefault();
-      const s = +document.getElementById("sanctioned").value;
-      const fc = +document.getElementById("fileCharge").value;
-      pendingLoanDraft = {
-        id: crypto.randomUUID(),
-        name: document.getElementById("name").value.trim(),
-        phone: document.getElementById("phone").value.trim(),
-        area: document.getElementById("area").value.trim(),
-        guarantor: document.getElementById("guarantor").value.trim(),
-        sanctioned: s,
-        fileCharge: fc,
-        advance: fc,
-        netDisbursed: s - fc,
-        emi: +document.getElementById("emi").value,
-        count: +document.getElementById("count").value,
-        penaltyPerMiss: +document.getElementById("penalty").value || 0,
-        freq: document.getElementById("freq").value,
-        skipSundays: document.getElementById("skipSun").checked,
-        settlementDiscount: 0,
-        startDate: today(),
-        status: "active",
-        refinancedFromId: null
+document.getElementById('importLoansCsvFile').onchange = e => {
+  const file = e.target.files[0]; if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    const parsed = parseCSV(reader.result);
+    if (parsed.length < 2){ toast(t('toastError')); return; }
+    const header = parsed[0].map(h => h.trim());
+    let added = 0, skipped = 0, failed = 0;
+    const existingIds = new Set(state.loans.map(l => l.id));
+    for (let i = 1; i < parsed.length; i++){
+      const c = mapRow(header, parsed[i], LOAN_ALIASES);
+      if (!c.borrower_name || !Number(c.sanctioned)){ failed++; continue; }
+      const id = (c.id||'').trim();
+      if (id && existingIds.has(id)){ skipped++; continue; }
+      const loan = {
+        id: id || uid(), borrower_name: c.borrower_name.trim(), phone: (c.phone||'').trim(), area: (c.area||'').trim(),
+        guarantor: (c.guarantor||'').trim(), sanctioned: Number(c.sanctioned)||0, file_charge: Number(c.file_charge)||0,
+        rebate_discount: Number(c.rebate_discount)||0, frequency: (c.frequency||'daily').toLowerCase(),
+        installments_count: Number(c.installments_count)||1, skip_sundays: /^(1|true|yes)$/i.test(String(c.skip_sundays||'')),
+        per_miss_penalty: Number(c.per_miss_penalty)||0, created_at: (c.created_at||todayISO()).slice(0,10),
+        status: (c.status||'active').toLowerCase(), refinanced_from_id: null, updated_at: new Date().toISOString()
       };
-      renderConfirmLoanDialog();
-      document.getElementById("confirmLoanModal").classList.add("open");
+      state.loans.push(loan); existingIds.add(loan.id); added++;
     }
+    saveState(); refreshAll(); showSummary({ total: parsed.length-1, added, skipped, failed });
+  };
+  reader.readAsText(file); e.target.value = '';
+};
 
-    function renderConfirmLoanDialog() {
-      const d = pendingLoanDraft;
-      if (!d) return;
-      const freqLabel = d.freq === "daily" ? t("fDaily") : d.freq === "weekly" ? t("fWeekly") : t("fMonthly");
-      const rows = [
-        [t("lblName"), esc(d.name)],
-        [t("lblPhone"), esc(d.phone || "-")],
-        [t("lblArea"), esc(d.area || "-")],
-        [t("lblGuar"), esc(d.guarantor || "-")],
-        [t("lblSanctioned"), `₹${d.sanctioned}`],
-        [t("lblFileCharge"), `₹${d.fileCharge}`],
-        [t("lblNetGiven"), `₹${d.netDisbursed}`],
-        [t("lblEmi"), `₹${d.emi}`],
-        [t("lblCount"), `${d.count}`],
-        [t("lblPenalty"), `₹${d.penaltyPerMiss}`],
-        [t("lblFreq"), freqLabel],
-        [t("lblSkipSun"), d.skipSundays ? t("yes") : t("no")]
-      ];
-      document.getElementById("confirmRows").innerHTML = rows
-        .map(([k, v]) => `<div class="dlg-row"><span>${k}</span><span>${v}</span></div>`).join("");
-    }
-
-    function editLoanDraft() {
-      document.getElementById("confirmLoanModal").classList.remove("open");
-      pendingLoanDraft = null;
-      document.getElementById("name").focus();
-    }
-
-    function confirmSaveLoan() {
-      if (!pendingLoanDraft) return;
-      db.loans.unshift(pendingLoanDraft);
-      pendingLoanDraft = null;
-      document.getElementById("confirmLoanModal").classList.remove("open");
-      document.getElementById("loanForm").reset();
-      updatePreview();
-      saveDb();
-      goPage("route");
-    }
-
-    // CSV Parser (handles quoted values & CRLF)
-    function parseCsv(text) {
-      const rows = [];
-      let row = [], cell = "", inQuotes = false;
-      const clean = text.replace(/^\uFEFF/, "");
-      for (let i = 0; i < clean.length; i++) {
-        const ch = clean[i], next = clean[i + 1];
-        if (inQuotes) {
-          if (ch === '"' && next === '"') { cell += '"'; i++; }
-          else if (ch === '"') inQuotes = false;
-          else cell += ch;
-        } else {
-          if (ch === '"') inQuotes = true;
-          else if (ch === ',') { row.push(cell); cell = ""; }
-          else if (ch === '\n' || (ch === '\r' && next === '\n')) {
-            if (ch === '\r') i++;
-            row.push(cell); rows.push(row); row = []; cell = "";
-          } else cell += ch;
-        }
+document.getElementById('importCollCsvFile').onchange = e => {
+  const file = e.target.files[0]; if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    const parsed = parseCSV(reader.result);
+    if (parsed.length < 2){ toast(t('toastError')); return; }
+    const header = parsed[0].map(h => h.trim());
+    let added = 0, skipped = 0, failed = 0;
+    const existingIds = new Set(state.collections.map(c => c.id));
+    for (let i = 1; i < parsed.length; i++){
+      const c = mapRow(header, parsed[i], COLL_ALIASES);
+      const amt = Number(c.amount)||0;
+      if (!amt){ failed++; continue; }
+      const id = (c.id||'').trim();
+      if (id && existingIds.has(id)){ skipped++; continue; }
+      let loan = c.loan_id ? getLoan(c.loan_id.trim()) : null;
+      if (!loan && c.borrower_name){
+        const matches = state.loans.filter(l => (l.borrower_name||'').toLowerCase() === c.borrower_name.toLowerCase());
+        if (matches.length === 1) loan = matches[0];
       }
-      if (cell.length || row.length) { row.push(cell); rows.push(row); }
-      const nonEmpty = rows.filter(r => r.some(v => String(v).trim() !== ""));
-      if (!nonEmpty.length) return [];
-      const headers = nonEmpty[0].map(h => String(h).trim().toLowerCase().replace(/\s+/g, "_"));
-      return nonEmpty.slice(1).map(r => {
-        const obj = {};
-        headers.forEach((h, idx) => { obj[h] = String(r[idx] ?? "").trim(); });
-        return obj;
-      });
+      if (!loan){ failed++; continue; }
+      const coll = { id: id || uid(), loan_id: loan.id, amount: amt, type: (c.type||'cash').toLowerCase(), date: (c.date||todayISO()).slice(0,10), note: c.note||'csv_import', updated_at: new Date().toISOString() };
+      state.collections.push(coll); existingIds.add(coll.id); added++;
     }
+    saveState(); refreshAll(); showSummary({ total: parsed.length-1, added, skipped, failed });
+  };
+  reader.readAsText(file); e.target.value = '';
+};
 
-    function toBool(v) { return ["1","true","yes","y","haan","ha"].includes(String(v || "").toLowerCase()); }
+document.getElementById('templateLoansBtn').onclick = () => download('loans-template.csv', toCSV([['loan_id','borrower_name','phone','area','guarantor','sanctioned','file_charge','rebate_discount','frequency','installments_count','skip_sundays','per_miss_penalty','created_at','status'],['','Ramesh Kumar','9876543210','Sector 5','Suresh','10000','2000','0','daily','100','1','20',todayISO(),'active']]), 'text/csv');
+document.getElementById('templateCollBtn').onclick = () => download('collections-template.csv', toCSV([['id','loan_id','borrower_name','amount','type','date','note'],['','','Ramesh Kumar','100','cash',todayISO(),'']]), 'text/csv');
 
-    function importLoansCsv(e) {
-      const f = e.target.files?.[0]; if (!f) return;
-      f.text().then(txt => {
-        const recs = parseCsv(txt);
-        let added = 0, skipped = 0;
-        const existingIds = new Set(db.loans.map(l => l.id));
-        for (const r of recs) {
-          const name = r.name || r.borrower_name || "";
-          const s = Number(r.sanctioned || r.principal_sanctioned || 0);
-          const emi = Number(r.emi || r.installment_amount || 0);
-          const count = Number(r.count || r.total_installments || 0);
-          if (!name || s <= 0 || emi <= 0 || count <= 0) { skipped++; continue; }
-          const id = r.id || crypto.randomUUID();
-          if (existingIds.has(id)) { skipped++; continue; }
-          const fc = Number(r.file_charge ?? r.advance ?? r.advance_interest ?? 0) || 0;
-          const net = r.net_disbursed !== "" && r.net_disbursed != null ? Number(r.net_disbursed) : (s - fc);
-          const freq = ["daily","weekly","monthly"].includes((r.freq || r.frequency || "").toLowerCase())
-            ? (r.freq || r.frequency).toLowerCase() : "daily";
-          db.loans.unshift({
-            id,
-            name,
-            phone: r.phone || "",
-            area: r.area || r.area_route || "",
-            guarantor: r.guarantor || r.guarantor_name || "",
-            sanctioned: s,
-            fileCharge: fc,
-            advance: fc,
-            netDisbursed: net,
-            emi,
-            count,
-            penaltyPerMiss: Number(r.penalty || r.penalty_per_miss || 0) || 0,
-            freq,
-            skipSundays: toBool(r.skip_sundays || r.skip_sunday),
-            settlementDiscount: Number(r.settlement_discount || 0) || 0,
-            startDate: r.start_date || today(),
-            status: (r.status || "active").toLowerCase() === "closed" ? "closed" : "active",
-            refinancedFromId: r.refinanced_from_id || null
-          });
-          existingIds.add(id);
-          added++;
-        }
-        saveDb();
-        document.getElementById("importLog").textContent =
-          `Loans CSV: ${added} imported, ${skipped} skipped.`;
-      });
-      e.target.value = "";
-    }
+function showSummary(s){
+  document.getElementById('summaryBody').innerHTML = `
+    <div class="confirm-row"><span class="k">${esc(t('rowsTotal'))}</span><span class="v">${s.total}</span></div>
+    <div class="confirm-row"><span class="k">${esc(t('rowsAdded'))}</span><span class="v" style="color:var(--cash)">${s.added}</span></div>
+    <div class="confirm-row"><span class="k">${esc(t('rowsSkipped'))}</span><span class="v">${s.skipped}</span></div>
+    <div class="confirm-row"><span class="k">${esc(t('rowsFailed'))}</span><span class="v" style="color:var(--danger)">${s.failed}</span></div>`;
+  showModal('summaryModal');
+}
+document.getElementById('summaryClose').onclick = () => hideModal('summaryModal');
 
-    function importCollectionsCsv(e) {
-      const f = e.target.files?.[0]; if (!f) return;
-      f.text().then(txt => {
-        const recs = parseCsv(txt);
-        let added = 0, skipped = 0;
-        const loanById = new Map(db.loans.map(l => [l.id, l]));
-        const loanByName = new Map(db.loans.filter(l => l.status === "active").map(l => [l.name.toLowerCase(), l]));
-        const existingIds = new Set(db.collections.map(c => c.id));
-        const existingKeys = new Set(db.collections.map(c => `${c.loanId}|${c.collectedDate}|${c.entryType}|${c.amount}|${c.mode}`));
-        for (const r of recs) {
-          const amt = Number(r.amount || 0);
-          if (amt <= 0) { skipped++; continue; }
-          let loan = r.loan_id ? loanById.get(r.loan_id) : null;
-          if (!loan && (r.name || r.borrower_name)) {
-            const key = (r.name || r.borrower_name).toLowerCase();
-            loan = loanByName.get(key) || db.loans.find(l => l.name.toLowerCase() === key);
-          }
-          if (!loan) { skipped++; continue; }
-          const id = r.id || crypto.randomUUID();
-          const entryType = ["installment","penalty","discount"].includes((r.entry_type || "").toLowerCase())
-            ? r.entry_type.toLowerCase() : "installment";
-          const mode = (r.mode || "cash").toLowerCase() === "upi" ? "upi" : "cash";
-          const collectedDate = r.collected_date || today();
-          const dedupeKey = `${loan.id}|${collectedDate}|${entryType}|${amt}|${mode}`;
-          if (existingIds.has(id) || existingKeys.has(dedupeKey)) { skipped++; continue; }
-          db.collections.push({ id, loanId: loan.id, entryType, amount: amt, mode, collectedDate });
-          existingIds.add(id);
-          existingKeys.add(dedupeKey);
-          const bal = Math.max(0, loan.sanctioned - paidTotal(loan.id) - discountTotal(loan));
-          if (bal === 0) loan.status = "closed";
-          added++;
-        }
-        saveDb();
-        document.getElementById("importLog").textContent =
-          `Installments CSV: ${added} imported, ${skipped} skipped.`;
-      });
-      e.target.value = "";
-    }
+async function sha256(str){
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+  return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2,'0')).join('');
+}
+function showLock(){
+  const ls = document.getElementById('lockScreen');
+  ls.classList.remove('hidden');
+  document.getElementById('app').style.display = 'none';
+  document.getElementById('lockTitle').textContent = state.pinHash ? t('unlockPrompt') : t('setPinPrompt');
+  document.getElementById('pinSubmit').textContent = state.pinHash ? t('unlock') : t('save');
+  const skip = document.getElementById('skipPin');
+  skip.style.display = state.pinHash ? 'none' : 'block';
+  skip.textContent = t('skipPin');
+  document.getElementById('pinInput').value = '';
+  setTimeout(() => document.getElementById('pinInput').focus(), 80);
+}
+function hideLock(){ document.getElementById('lockScreen').classList.add('hidden'); document.getElementById('app').style.display = 'flex'; refreshAll(); }
+document.getElementById('skipPin').onclick = hideLock;
+async function tryUnlock(){
+  const pin = document.getElementById('pinInput').value.trim(); if (!pin) return;
+  if (!state.pinHash){
+    if (pin.length < 4 || pin.length > 6){ toast(t('newPinPrompt')); return; }
+    state.pinHash = await sha256(pin); saveState(); toast(t('pinSaved')); hideLock();
+  } else if (await sha256(pin) === state.pinHash) hideLock();
+  else { toast(t('wrongPin')); document.getElementById('pinInput').value = ''; }
+}
+document.getElementById('pinSubmit').onclick = tryUnlock;
+document.getElementById('pinInput').addEventListener('keydown', e => { if (e.key === 'Enter') tryUnlock(); });
+document.getElementById('lockBtn').onclick = () => { if (!state.pinHash){ toast(t('pinRequired')); return; } showLock(); };
+document.getElementById('setPinBtn').onclick = async () => {
+  if (state.pinHash){ const old = prompt(t('unlockPrompt')); if (!old || await sha256(old) !== state.pinHash){ toast(t('wrongPin')); return; } }
+  const np = prompt(t('newPinPrompt')); if (!np || np.length < 4 || np.length > 6) return;
+  state.pinHash = await sha256(np); saveState(); toast(t('pinSaved')); updatePinStatus();
+};
+function updatePinStatus(){ document.getElementById('pinStatus').textContent = state.pinHash ? t('pinSet') : t('pinNotSet'); }
 
-    function downloadTextFile(filename, content, mime) {
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(new Blob([content], { type: mime }));
-      a.download = filename;
-      a.click();
-    }
+document.getElementById('themeToggle').onclick = () => {
+  state.theme = state.theme === 'amoled' ? 'light' : 'amoled';
+  document.body.setAttribute('data-theme', state.theme);
+  document.getElementById('themeVal').textContent = state.theme === 'amoled' ? 'AMOLED' : 'Light';
+  saveState();
+};
+document.getElementById('langBtn').onclick = () => {
+  LANG = LANG === 'en' ? 'hi' : 'en'; state.lang = LANG; saveState();
+  document.getElementById('langBtn').textContent = LANG === 'en' ? 'EN' : 'हिं';
+  applyI18n(); refreshAll();
+};
+function applyI18n(){
+  document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
+  document.querySelectorAll('[data-i18n-ph]').forEach(el => { el.placeholder = t(el.dataset.i18nPh); });
+}
+document.getElementById('wipeBtn').onclick = () => {
+  if (!confirm('Delete ALL loans and collections?')) return;
+  const pin = state.pinHash, sb = state.supabase;
+  state = { ...defaultState(), pinHash: pin, supabase: sb };
+  saveState(); refreshAll(); toast(t('toastImportDone'));
+};
 
-    function downloadLoanCsvTemplate() {
-      const tpl = [
-        "id,name,phone,area,guarantor,freq,sanctioned,file_charge,net_disbursed,emi,count,penalty,skip_sundays,start_date,status",
-        "loan-101,Ramesh Kumar,919829000001,Bhagwat Vatika,Suresh Ji,daily,10000,2000,8000,100,100,20,true,2026-12-01,active"
-      ].join("\n");
-      downloadTextFile("loans-template.csv", tpl, "text/csv");
-    }
+/* Supabase Sync mapped to SQL schema */
+document.getElementById('sbSaveBtn').onclick = () => {
+  state.supabase.url = document.getElementById('sbUrl').value.trim().replace(/\/+$/,'');
+  state.supabase.key = document.getElementById('sbKey').value.trim();
+  state.supabase.email = document.getElementById('sbEmail').value.trim();
+  saveState(); toast(t('save')); renderSbFields();
+};
+async function sbAuth(){
+  const { url, key, email } = state.supabase;
+  const password = document.getElementById('sbPassword').value;
+  if (!url || !key || !email || !password) throw new Error('Missing Supabase credentials');
+  const res = await fetch(`${url}/auth/v1/token?grant_type=password`, { method:'POST', headers:{ apikey:key, 'Content-Type':'application/json' }, body:JSON.stringify({ email, password }) });
+  if (!res.ok) throw new Error('Auth failed');
+  const j = await res.json();
+  state.supabase.token = j.access_token; state.supabase.userId = j.user?.id || null;
+  saveState(); return j;
+}
+async function sbReq(path, method, body, prefer){
+  const { url, key, token } = state.supabase;
+  const res = await fetch(`${url}/rest/v1/${path}`, {
+    method: method || 'GET',
+    headers: { apikey:key, Authorization:`Bearer ${token}`, 'Content-Type':'application/json', Prefer: prefer || 'return=representation' },
+    body: body ? JSON.stringify(body) : undefined
+  });
+  if (!res.ok) throw new Error(await res.text());
+  return method === 'POST' && (prefer||'').includes('minimal') ? [] : res.json();
+}
+function toRemoteLoan(l, uidVal){
+  return {
+    id:l.id, owner_id:uidVal, borrower_name:l.borrower_name, phone:l.phone||null, area_route:l.area||null, guarantor_name:l.guarantor||null,
+    principal_sanctioned:l.sanctioned, advance_interest:l.file_charge||0, net_disbursed:(l.sanctioned||0)-(l.file_charge||0),
+    frequency:l.frequency||'daily', installment_amount:l.installments_count?Math.round(l.sanctioned/l.installments_count):0,
+    total_installments:l.installments_count||1, start_date:l.created_at||todayISO(), skip_sundays:!!l.skip_sundays,
+    penalty_per_miss:l.per_miss_penalty||0, settlement_discount:l.rebate_discount||0, refinanced_from_id:l.refinanced_from_id||null, status:l.status||'active'
+  };
+}
+function fromRemoteLoan(r){
+  return {
+    id:r.id, borrower_name:r.borrower_name, phone:r.phone||'', area:r.area_route||'', guarantor:r.guarantor_name||'',
+    sanctioned:Number(r.principal_sanctioned)||0, file_charge:Number(r.advance_interest)||0, rebate_discount:Number(r.settlement_discount)||0,
+    frequency:r.frequency||'daily', installments_count:Number(r.total_installments)||1, skip_sundays:!!r.skip_sundays,
+    per_miss_penalty:Number(r.penalty_per_miss)||0, created_at:r.start_date||todayISO(), status:r.status||'active',
+    refinanced_from_id:r.refinanced_from_id||null, updated_at:r.updated_at||''
+  };
+}
+async function syncNow(){
+  const btn = document.getElementById('sbSyncBtn'), status = document.getElementById('sbStatus');
+  btn.disabled = true; status.innerHTML = `<span class="loader"></span> ${esc(t('syncNow'))}`;
+  try {
+    const auth = await sbAuth();
+    const uidVal = auth.user?.id || state.supabase.userId;
+    if (state.loans.length) await sbReq('loans', 'POST', state.loans.map(l => toRemoteLoan(l, uidVal)), 'resolution=merge-duplicates,return=minimal');
+    if (state.collections.length) await sbReq('collections', 'POST', state.collections.map(c => ({ id:c.id, owner_id:uidVal, loan_id:c.loan_id, entry_type:c.type==='penalty'?'penalty':'installment', amount:c.amount, mode:c.type==='upi'?'upi':'cash', collected_date:c.date })), 'resolution=merge-duplicates,return=minimal');
+    const [rLoans, rCols] = await Promise.all([sbReq('loans?select=*'), sbReq('collections?select=*')]);
+    const lm = new Map(state.loans.map(l => [l.id, l]));
+    rLoans.forEach(r => lm.set(r.id, fromRemoteLoan(r)));
+    state.loans = [...lm.values()];
+    const cm = new Map(state.collections.map(c => [c.id, c]));
+    rCols.forEach(r => cm.set(r.id, { id:r.id, loan_id:r.loan_id, amount:Number(r.amount)||0, type:r.entry_type==='penalty'?'penalty':(r.mode||'cash'), date:r.collected_date, note:'supabase', updated_at:r.created_at||'' }));
+    state.collections = [...cm.values()];
+    state.supabase.lastSync = new Date().toISOString();
+    saveState(); refreshAll(); status.textContent = '✓ ' + new Date().toLocaleString(); toast(t('toastSyncDone'));
+  } catch (err){ status.textContent = '✗ ' + err.message; toast(t('toastError')); }
+  finally { btn.disabled = false; }
+}
+document.getElementById('sbSyncBtn').onclick = syncNow;
+function renderSbFields(){
+  document.getElementById('sbUrl').value = state.supabase.url || '';
+  document.getElementById('sbKey').value = state.supabase.key || '';
+  document.getElementById('sbEmail').value = state.supabase.email || '';
+  if (state.supabase.lastSync) document.getElementById('sbStatus').textContent = '✓ ' + new Date(state.supabase.lastSync).toLocaleString();
+}
 
-    function downloadColsCsvTemplate() {
-      const tpl = [
-        "id,loan_id,name,entry_type,amount,mode,collected_date",
-        "col-1,loan-101,Ramesh Kumar,installment,100,cash,2026-12-02"
-      ].join("\n");
-      downloadTextFile("installments-template.csv", tpl, "text/csv");
-    }
+function showView(name){
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById('view-' + name).classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.view === name));
+  if (name === 'routes') renderRoutes();
+  else if (name === 'pending') renderPending();
+  else if (name === 'new') nextAreaList();
+  else if (name === 'settings'){ updatePinStatus(); renderSbFields(); document.getElementById('themeVal').textContent = state.theme === 'amoled' ? 'AMOLED' : 'Light'; }
+}
+document.querySelectorAll('.nav-btn').forEach(b => b.onclick = () => showView(b.dataset.view));
+document.getElementById('detailBack').onclick = () => { currentLoanId = null; showView('routes'); };
 
-    function paidTotal(loanId) {
-      return db.collections.filter(c => c.loanId === loanId && c.entryType === "installment").reduce((s,c) => s + Number(c.amount), 0);
-    }
-    function discountTotal(loan) {
-      const colDisc = db.collections.filter(c => c.loanId === loan.id && c.entryType === "discount").reduce((s,c) => s + Number(c.amount), 0);
-      return Number(loan.settlementDiscount || 0) + colDisc;
-    }
-    function expectedDue(loan) {
-      if (loan.status !== "active") return 0;
-      const start = new Date(loan.startDate + "T00:00:00");
-      const now = new Date(today() + "T00:00:00");
-      if (now <= start) return 0;
-      let units = 0;
-      if (loan.freq === "daily") {
-        for (let d = new Date(start.getTime() + 86400000); d <= now; d.setDate(d.getDate() + 1)) {
-          if (loan.skipSundays && d.getDay() === 0) continue;
-          units++;
-        }
-      } else if (loan.freq === "weekly") units = Math.floor((now - start) / (7 * 86400000));
-      else units = Math.floor((now - start) / (30 * 86400000));
-      units = Math.min(loan.count, Math.max(0, units));
-      return Math.max(0, (units * loan.emi) - paidTotal(loan.id));
-    }
+const showModal = id => document.getElementById(id).classList.add('show');
+const hideModal = id => document.getElementById(id).classList.remove('show');
+document.querySelectorAll('.modal-backdrop').forEach(mb => mb.addEventListener('click', e => { if (e.target === mb) mb.classList.remove('show'); }));
 
-    function recordPay(loanId, mode, entryType = "installment", customAmt = null) {
-      const loan = db.loans.find(l => l.id === loanId);
-      const def = entryType === "penalty" ? (loan.penaltyPerMiss || 20) : loan.emi;
-      const amt = customAmt ?? Number(prompt(`${entryType.toUpperCase()} (${mode.toUpperCase()}) - ${loan.name}:`, def));
-      if (!amt || amt <= 0) return;
-      db.collections.push({ id: crypto.randomUUID(), loanId, entryType, amount: amt, mode, collectedDate: today() });
-      const bal = Math.max(0, loan.sanctioned - paidTotal(loanId) - discountTotal(loan));
-      if (bal === 0) loan.status = "closed";
-      saveDb();
-      if (document.getElementById("detailModal").classList.contains("open")) openDetail(loanId);
-    }
+let toastTimer;
+function toast(msg){ const el = document.getElementById('toast'); el.textContent = msg; el.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), 2000); }
 
-    function rolloverLoan(loanId) {
-      const oldLoan = db.loans.find(l => l.id === loanId);
-      const rem = Math.max(0, oldLoan.sanctioned - paidTotal(oldLoan.id) - discountTotal(oldLoan));
-      const ns = Number(prompt("New sanctioned (₹):", oldLoan.sanctioned)); if (!ns) return;
-      const prevCharge = oldLoan.fileCharge ?? oldLoan.advance ?? 0;
-      const nf = Number(prompt("New file charge (₹):", prevCharge));
-      const net = ns - nf - rem;
-      if (!confirm(`Close old balance ₹${rem} & rollover?\nNet cash to hand over: ₹${net}`)) return;
-      oldLoan.status = "closed";
-      db.loans.unshift({ ...oldLoan, id: crypto.randomUUID(), sanctioned: ns, fileCharge: nf, advance: nf, netDisbursed: net, startDate: today(), status: "active", refinancedFromId: oldLoan.id });
-      saveDb(); closeDetail();
-    }
+document.getElementById('routeFilters').addEventListener('click', e => { const c = e.target.closest('.chip'); if (!c) return; document.querySelectorAll('#routeFilters .chip').forEach(x => x.classList.remove('active')); c.classList.add('active'); routeFilter = c.dataset.filter; renderRoutes(); });
+document.getElementById('searchRoutes').addEventListener('input', e => { routeSearch = e.target.value; renderRoutes(); });
+document.getElementById('pendingFilters').addEventListener('click', e => { const c = e.target.closest('.chip'); if (!c) return; document.querySelectorAll('#pendingFilters .chip').forEach(x => x.classList.remove('active')); c.classList.add('active'); pendingFilter = c.dataset.filter; renderPending(); });
+document.getElementById('sortPending').addEventListener('change', e => { pendingSort = e.target.value; renderPending(); });
+document.getElementById('searchPending').addEventListener('input', e => { pendingSearch = e.target.value; renderPending(); });
 
-    function earlyClose(loanId) {
-      const loan = db.loans.find(l => l.id === loanId);
-      const rem = Math.max(0, loan.sanctioned - paidTotal(loanId) - discountTotal(loan));
-      const disc = Number(prompt(`Rebate from ₹${rem}:`, 0)); if (isNaN(disc) || disc < 0 || disc > rem) return;
-      const finalPay = rem - disc;
-      if (disc > 0) db.collections.push({ id: crypto.randomUUID(), loanId, entryType: "discount", amount: disc, mode: "cash", collectedDate: today() });
-      if (finalPay > 0) db.collections.push({ id: crypto.randomUUID(), loanId, entryType: "installment", amount: finalPay, mode: "cash", collectedDate: today() });
-      loan.status = "closed"; saveDb(); closeDetail();
-    }
+document.getElementById('routeList').addEventListener('click', e => {
+  const pay = e.target.closest('[data-pay]');
+  if (pay){ e.stopPropagation(); openAmountSheet(pay.dataset.loan, pay.dataset.pay); return; }
+  const card = e.target.closest('[data-loan]');
+  if (card){ renderDetail(card.dataset.loan); showView('detail'); }
+});
+document.getElementById('pendingList').addEventListener('click', e => {
+  const card = e.target.closest('[data-loan]');
+  if (card){ renderDetail(card.dataset.loan); showView('detail'); }
+});
 
-    function waReceipt(loanId) {
-      const l = db.loans.find(x => x.id === loanId);
-      if (!l.phone) return alert("Save phone first.");
-      const paid = paidTotal(l.id);
-      const bal = Math.max(0, l.sanctioned - paid - discountTotal(l));
-      window.open(`https://wa.me/${l.phone.replace(/\D/g,"")}?text=${encodeURIComponent(I18N[lang].receipt(l, paid, bal))}`, "_blank");
-    }
+function refreshAll(){ renderRoutes(); renderPending(); if (currentLoanId && document.getElementById('view-detail').classList.contains('active')) renderDetail(currentLoanId); nextAreaList(); }
 
-    function openDetail(loanId) {
-      const l = db.loans.find(x => x.id === loanId);
-      if (!l) return;
-      const paid = paidTotal(l.id);
-      const bal = Math.max(0, l.sanctioned - paid - discountTotal(l));
-      const fc = l.fileCharge ?? l.advance ?? 0;
-      const rows = db.collections.filter(c => c.loanId === l.id).sort((a,b) => b.collectedDate.localeCompare(a.collectedDate));
-      document.getElementById("detailContent").innerHTML = `
-        <div class="row">
-          <div><b>${esc(l.name)}</b> <span class="pill">${esc(l.area || "-")}</span> <span class="pill">${l.freq}</span></div>
-          <button class="btn sec sm" onclick="closeDetail()">✕</button>
-        </div>
-        <div class="mut" style="margin-top:6px;">${t("fileChargeShort")}: ₹${fc} | ${t("netGiven")}: ₹${l.netDisbursed} | ${t("paid")}: ₹${paid} | ${t("bal")}: ₹${bal} | ${esc(l.guarantor || "")}</div>
-        <div class="actions">
-          <button class="btn sm" onclick="recordPay('${l.id}','cash','installment')">${t("cash")}</button>
-          <button class="btn sec sm" onclick="recordPay('${l.id}','upi','installment')">${t("upi")}</button>
-          <button class="btn warn sm" onclick="rolloverLoan('${l.id}')">${t("roll")}</button>
-          <button class="btn sec sm" onclick="earlyClose('${l.id}')">${t("close")}</button>
-          <button class="btn sec sm" onclick="waReceipt('${l.id}')">${t("wa")}</button>
-        </div>
-        <table><thead><tr><th>Date</th><th>Type</th><th>Mode</th><th>₹</th></tr></thead><tbody>
-          ${rows.map(r => {
-            const isSun = new Date(r.collectedDate + "T00:00:00").getDay() === 0;
-            return `<tr class="${isSun?"sun":""}"><td>${r.collectedDate}${isSun?" (Sun)":""}</td><td>${r.entryType}</td><td>${r.mode}</td><td>₹${r.amount}</td></tr>`;
-          }).join("") || `<tr><td colspan="4" class="mut">-</td></tr>`}
-        </tbody></table>`;
-      document.getElementById("detailModal").classList.add("open");
-    }
-    function closeDetail() { document.getElementById("detailModal").classList.remove("open"); }
-
-    function exportJson() {
-      downloadTextFile(`vasool-backup-${today()}.json`, JSON.stringify(db, null, 2), "application/json");
-    }
-    function exportCsv() {
-      const rows = [["id","name","phone","area","guarantor","freq","sanctioned","file_charge","net_disbursed","emi","count","penalty","skip_sundays","start_date","paid","balance","status"]];
-      for (const l of db.loans) {
-        const p = paidTotal(l.id);
-        const fc = l.fileCharge ?? l.advance ?? 0;
-        rows.push([l.id,l.name,l.phone,l.area,l.guarantor,l.freq,l.sanctioned,fc,l.netDisbursed,l.emi,l.count,l.penaltyPerMiss||0,!!l.skipSundays,l.startDate,p,Math.max(0,l.sanctioned-p-discountTotal(l)),l.status]);
-      }
-      const csv = rows.map(r => r.map(v => `"${String(v??"").replace(/"/g,'""')}"`).join(",")).join("\n");
-      downloadTextFile(`vasool-loans-${today()}.csv`, csv, "text/csv");
-    }
-    function exportCollectionsCsv() {
-      const nameById = new Map(db.loans.map(l => [l.id, l.name]));
-      const rows = [["id","loan_id","name","entry_type","amount","mode","collected_date"]];
-      for (const c of db.collections) {
-        rows.push([c.id,c.loanId,nameById.get(c.loanId)||"",c.entryType,c.amount,c.mode,c.collectedDate]);
-      }
-      const csv = rows.map(r => r.map(v => `"${String(v??"").replace(/"/g,'""')}"`).join(",")).join("\n");
-      downloadTextFile(`vasool-installments-${today()}.csv`, csv, "text/csv");
-    }
-    function importJson(e) {
-      const f = e.target.files[0]; if (!f) return;
-      f.text().then(txt => { const parsed = JSON.parse(txt); if (Array.isArray(parsed.loans) && Array.isArray(parsed.collections)) { db = parsed; saveDb(); } });
-    }
-
-    async function syncSupabase() {
-      if (!cfg.sbUrl || !cfg.sbKey || !cfg.email || !cfg.password) return alert("Fill Supabase settings first.");
-      const st = document.getElementById("syncStatus"); st.textContent = "Syncing...";
-      try {
-        const authRes = await fetch(`${cfg.sbUrl}/auth/v1/token?grant_type=password`, {
-          method: "POST", headers: { apikey: cfg.sbKey, "Content-Type": "application/json" },
-          body: JSON.stringify({ email: cfg.email, password: cfg.password })
-        });
-        const auth = await authRes.json();
-        if (!auth.access_token) throw new Error(auth.error_description || "Auth failed");
-        const h = { apikey: cfg.sbKey, Authorization: `Bearer ${auth.access_token}`, "Content-Type": "application/json" };
-        const uid = auth.user.id;
-        if (db.loans.length) {
-          await fetch(`${cfg.sbUrl}/rest/v1/loans`, { method: "POST", headers: { ...h, Prefer: "resolution=merge-duplicates" },
-            body: JSON.stringify(db.loans.map(l => ({ id:l.id, owner_id:uid, borrower_name:l.name, phone:l.phone||null, area_route:l.area||null, guarantor_name:l.guarantor||null, principal_sanctioned:l.sanctioned, advance_interest:l.fileCharge ?? l.advance ?? 0, net_disbursed:l.netDisbursed, frequency:l.freq, installment_amount:l.emi, total_installments:l.count, start_date:l.startDate, skip_sundays:!!l.skipSundays, penalty_per_miss:l.penaltyPerMiss||0, refinanced_from_id:l.refinancedFromId||null, status:l.status })))
-          });
-        }
-        if (db.collections.length) {
-          await fetch(`${cfg.sbUrl}/rest/v1/collections`, { method: "POST", headers: { ...h, Prefer: "resolution=merge-duplicates" },
-            body: JSON.stringify(db.collections.map(c => ({ id:c.id, owner_id:uid, loan_id:c.loanId, entry_type:c.entryType||"installment", amount:c.amount, mode:c.mode, collected_date:c.collectedDate })))
-          });
-        }
-        const [rLoans, rCols] = await Promise.all([
-          fetch(`${cfg.sbUrl}/rest/v1/loans?select=*`, { headers: h }).then(r => r.json()),
-          fetch(`${cfg.sbUrl}/rest/v1/collections?select=*`, { headers: h }).then(r => r.json())
-        ]);
-        const lm = new Map(db.loans.map(l => [l.id, l]));
-        for (const r of (rLoans||[])) {
-          const fc = +r.advance_interest;
-          lm.set(r.id, { id:r.id, name:r.borrower_name, phone:r.phone||"", area:r.area_route||"", guarantor:r.guarantor_name||"", sanctioned:+r.principal_sanctioned, fileCharge:fc, advance:fc, netDisbursed:+r.net_disbursed, freq:r.frequency, emi:+r.installment_amount, count:+r.total_installments, startDate:r.start_date, skipSundays:!!r.skip_sundays, penaltyPerMiss:+(r.penalty_per_miss||0), settlementDiscount:+(r.settlement_discount||0), refinancedFromId:r.refinanced_from_id||null, status:r.status });
-        }
-        db.loans = [...lm.values()];
-        const cm = new Map(db.collections.map(c => [c.id, c]));
-        for (const r of (rCols||[])) cm.set(r.id, { id:r.id, loanId:r.loan_id, entryType:r.entry_type, amount:+r.amount, mode:r.mode, collectedDate:r.collected_date });
-        db.collections = [...cm.values()];
-        saveDb(); st.textContent = "Synced " + new Date().toLocaleTimeString();
-      } catch (e) { st.textContent = "Error: " + e.message; }
-    }
-
-    function loanCard(l) {
-      const paid = paidTotal(l.id);
-      const bal = Math.max(0, l.sanctioned - paid - discountTotal(l));
-      const due = expectedDue(l);
-      const pct = Math.min(100, Math.round((paid / Math.max(1, l.sanctioned)) * 100));
-      return `<div class="card">
-        <div class="row">
-          <div style="cursor:pointer;flex:1;" onclick="openDetail('${l.id}')">
-            <b>${esc(l.name)}</b>
-            <span class="pill">${esc(l.area || "-")}</span>
-            <span class="pill">${l.freq}</span>
-            ${due > 0 ? `<span class="pill due">${t("overdue")}: ₹${due}</span>` : `<span class="pill ok">${l.status}</span>`}
-            <div class="mut" style="margin-top:4px;">${t("netGiven")}: ₹${l.netDisbursed} • ${t("paid")}: ₹${paid} • ${t("bal")}: ₹${bal}</div>
-            <div class="bar"><i style="width:${pct}%"></i></div>
-          </div>
-        </div>
-        <div class="actions">
-          <button class="btn sm" onclick="recordPay('${l.id}','cash','installment')">${t("cash")}</button>
-          <button class="btn sec sm" onclick="recordPay('${l.id}','upi','installment')">${t("upi")}</button>
-          <button class="btn sec sm" onclick="recordPay('${l.id}','cash','installment',null)">${t("custom")}</button>
-          <button class="btn sec sm" onclick="openDetail('${l.id}')">⋮</button>
-        </div>
-      </div>`;
-    }
-
-    function render() {
-      const td = today();
-      const todayInst = db.collections.filter(c => c.collectedDate === td && c.entryType === "installment");
-      const cashToday = todayInst.filter(c => c.mode === "cash").reduce((s,c) => s + +c.amount, 0);
-      const upiToday = todayInst.filter(c => c.mode === "upi").reduce((s,c) => s + +c.amount, 0);
-      const outToday = db.loans.filter(l => l.startDate === td).reduce((s,l) => s + +l.netDisbursed, 0);
-
-      document.getElementById("kpiStrip").innerHTML = `
-        <div class="card"><div class="mut">${t("cashIn")}</div><div class="big">₹${cashToday}</div></div>
-        <div class="card"><div class="mut">${t("upiIn")}</div><div class="big">₹${upiToday}</div></div>
-        <div class="card"><div class="mut">${t("outToday")}</div><div class="big">₹${outToday}</div></div>
-        <div class="card"><div class="mut">${t("pocket")}</div><div class="big">₹${cashToday - outToday}</div></div>
-      `;
-
-      const rq = (document.getElementById("routeSearch").value || "").trim().toLowerCase();
-      const rf = document.getElementById("routeFilter").value;
-      const rItems = db.loans.filter(l => l.status === "active")
-        .filter(l => rf === "all" ? true : rf === "overdue" ? expectedDue(l) > 0 : l.freq === rf)
-        .filter(l => !rq || `${l.name} ${l.area}`.toLowerCase().includes(rq));
-      document.getElementById("routeList").innerHTML = rItems.map(loanCard).join("") || `<div class="card mut">${t("empty")}</div>`;
-
-      const aq = (document.getElementById("accSearch").value || "").trim().toLowerCase();
-      const as = document.getElementById("accStatus").value;
-      const sort = document.getElementById("accSort").value;
-      let aItems = db.loans.filter(l => {
-        const okSt = as === "all" ? true : as === "overdue" ? (l.status === "active" && expectedDue(l) > 0) : l.status === as;
-        const okQ = !aq || `${l.name} ${l.area} ${l.guarantor}`.toLowerCase().includes(aq);
-        return okSt && okQ;
-      });
-      aItems.sort((a,b) => sort === "due" ? expectedDue(b) - expectedDue(a)
-        : sort === "bal" ? (b.sanctioned - paidTotal(b.id)) - (a.sanctioned - paidTotal(a.id))
-        : sort === "route" ? (a.area||"").localeCompare(b.area||"") : a.name.localeCompare(b.name));
-      document.getElementById("accList").innerHTML = aItems.map(loanCard).join("") || `<div class="card mut">${t("empty")}</div>`;
-
-      const activeLoans = db.loans.filter(l => l.status === "active");
-      const totalBal = activeLoans.reduce((s,l) => s + Math.max(0, l.sanctioned - paidTotal(l.id) - discountTotal(l)), 0);
-      const totalOverdue = activeLoans.reduce((s,l) => s + expectedDue(l), 0);
-      document.getElementById("reportSummary").innerHTML = `
-        <b>${t("navReports")}</b>
-        <div class="mut" style="margin-top:6px;">Active Accounts: ${activeLoans.length} | Total Installments: ${db.collections.length} | Pending Balance: ₹${totalBal} | Overdue: ₹${totalOverdue}</div>
-      `;
-    }
-
-    if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(() => {});
-    applyLabels();
-    checkPinGate();
-    render();
-  </script>
+async function init(){
+  LANG = state.lang || 'en';
+  document.documentElement.lang = LANG;
+  document.body.setAttribute('data-theme', state.theme || 'amoled');
+  document.getElementById('langBtn').textContent = LANG === 'en' ? 'EN' : 'हिं';
+  applyI18n();
+  if ('serviceWorker' in navigator){ try { await navigator.serviceWorker.register('./sw.js'); } catch {} }
+  if (state.pinHash) showLock(); else refreshAll();
+}
+init();
+</script>
 </body>
 </html>
