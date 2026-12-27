@@ -375,7 +375,7 @@ nav.bottom-nav{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-
         <button class="row-btn danger-btn" id="wipeBtn"><span data-i18n="wipeData"></span><span>⚠</span></button>
       </div>
       <div style="text-align:center;color:var(--text-muted);font-size:11px;padding:12px 0">
-        Vasool v1.2 · <span data-i18n="keepIsolated"></span>
+        Vasool v1.3 · <span data-i18n="keepIsolated"></span>
       </div>
     </section>
   </main>
@@ -497,6 +497,7 @@ const I18N = {
 let LANG = 'en';
 const t = k => (I18N[LANG] && I18N[LANG][k]) || I18N.en[k] || k;
 const STORE_KEY = 'vasool.v1';
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 let state = loadState();
 let editingFormData = null, currentLoanId = null, currentAmountCtx = null, currentActionCtx = null;
 
@@ -508,7 +509,14 @@ function loadState(){
   catch { return defaultState(); }
 }
 function saveState(){ try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch { toast('Storage full'); } }
-function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,8); }
+function uid(){
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') return crypto.randomUUID();
+  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => {
+    const r = (Math.random() * 16) | 0;
+    const v = c === 'x' ? r : (r & 0x3) | 0x8;
+    return v.toString(16);
+  });
+}
 function todayISO(){
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
@@ -1073,13 +1081,45 @@ async function sbReq(path, method, body, prefer){
   if (!res.ok) throw new Error(await res.text());
   return method === 'POST' && (prefer||'').includes('minimal') ? [] : res.json();
 }
+function ensureUuidIds(){
+  const idMap = new Map();
+  let changed = false;
+  state.loans.forEach(l => {
+    if (!UUID_RE.test(l.id)){
+      const nextId = uid();
+      idMap.set(l.id, nextId);
+      l.id = nextId;
+      changed = true;
+    }
+  });
+  state.loans.forEach(l => {
+    if (l.refinanced_from_id && idMap.has(l.refinanced_from_id)){
+      l.refinanced_from_id = idMap.get(l.refinanced_from_id);
+      changed = true;
+    } else if (l.refinanced_from_id && !UUID_RE.test(l.refinanced_from_id)){
+      l.refinanced_from_id = null;
+      changed = true;
+    }
+  });
+  state.collections.forEach(c => {
+    if (!UUID_RE.test(c.id)){
+      c.id = uid();
+      changed = true;
+    }
+    if (idMap.has(c.loan_id)){
+      c.loan_id = idMap.get(c.loan_id);
+      changed = true;
+    }
+  });
+  if (changed) saveState();
+}
 function toRemoteLoan(l, uidVal){
   return {
     id:l.id, owner_id:uidVal, borrower_name:l.borrower_name, phone:l.phone||null, area_route:l.area||null, guarantor_name:l.guarantor||null,
     principal_sanctioned:l.sanctioned, advance_interest:l.file_charge||0, net_disbursed:(l.sanctioned||0)-(l.file_charge||0),
     frequency:l.frequency||'daily', installment_amount:l.installments_count?Math.round(l.sanctioned/l.installments_count):0,
     total_installments:l.installments_count||1, start_date:l.created_at||todayISO(), skip_sundays:!!l.skip_sundays,
-    penalty_per_miss:l.per_miss_penalty||0, settlement_discount:l.rebate_discount||0, refinanced_from_id:l.refinanced_from_id||null, status:l.status||'active'
+    penalty_per_miss:l.per_miss_penalty||0, settlement_discount:l.rebate_discount||0, refinanced_from_id:UUID_RE.test(l.refinanced_from_id||'')?l.refinanced_from_id:null, status:l.status||'active'
   };
 }
 function fromRemoteLoan(r){
@@ -1095,10 +1135,13 @@ async function syncNow(){
   const btn = document.getElementById('sbSyncBtn'), status = document.getElementById('sbStatus');
   btn.disabled = true; status.innerHTML = `<span class="loader"></span> ${esc(t('syncNow'))}`;
   try {
+    ensureUuidIds();
     const auth = await sbAuth();
     const uidVal = auth.user?.id || state.supabase.userId;
     if (state.loans.length) await sbReq('loans', 'POST', state.loans.map(l => toRemoteLoan(l, uidVal)), 'resolution=merge-duplicates,return=minimal');
-    if (state.collections.length) await sbReq('collections', 'POST', state.collections.map(c => ({ id:c.id, owner_id:uidVal, loan_id:c.loan_id, entry_type:c.type==='penalty'?'penalty':'installment', amount:c.amount, mode:c.type==='upi'?'upi':'cash', collected_date:c.date })), 'resolution=merge-duplicates,return=minimal');
+    const validLoanIds = new Set(state.loans.map(l => l.id));
+    const syncColls = state.collections.filter(c => UUID_RE.test(c.loan_id) && validLoanIds.has(c.loan_id));
+    if (syncColls.length) await sbReq('collections', 'POST', syncColls.map(c => ({ id:c.id, owner_id:uidVal, loan_id:c.loan_id, entry_type:c.type==='penalty'?'penalty':'installment', amount:c.amount, mode:c.type==='upi'?'upi':'cash', collected_date:c.date })), 'resolution=merge-duplicates,return=minimal');
     const [rLoans, rCols] = await Promise.all([sbReq('loans?select=*'), sbReq('collections?select=*')]);
     const lm = new Map(state.loans.map(l => [l.id, l]));
     rLoans.forEach(r => lm.set(r.id, fromRemoteLoan(r)));
