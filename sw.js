@@ -1,4 +1,4 @@
-const CACHE = "vasool-bilingual-v4";
+const CACHE = "vasool-bilingual-v5";
 const ASSETS = ["./", "./index.html", "./manifest.json"];
 
 self.addEventListener("install", (e) => {
