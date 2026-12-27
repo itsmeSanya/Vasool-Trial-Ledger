@@ -68,6 +68,7 @@
       background:var(--card2); color:var(--txt); border:1px solid var(--line);
       border-radius:10px; padding:10px 11px; font-size:.9rem; font-family:inherit;
     }
+    input::placeholder,textarea::placeholder { color:var(--mut); opacity:.85; }
     input,select,textarea { width:100%; }
     .form-grid { display:grid; grid-template-columns:1fr; gap:10px; }
     @media (min-width:640px) { .form-grid { grid-template-columns:repeat(2,1fr); } }
@@ -86,6 +87,7 @@
     .chk { display:flex; align-items:center; gap:8px; color:var(--mut); font-size:.86rem; }
     .chk input { width:auto; }
     .preview { background:#0b130f; border:1px solid #1f4630; border-radius:12px; padding:11px; font-size:.86rem; color:#bbf7d0; }
+    .preview.empty { background:var(--card2); border-color:var(--line); color:var(--mut); }
 
     /* Bottom Nav */
     .bottom-nav {
@@ -198,18 +200,18 @@
         <input id="phone" />
         <input id="area" />
         <input id="guarantor" />
-        <input id="sanctioned" type="number" value="10000" min="1" oninput="updatePreview()" required />
-        <input id="advance" type="number" value="2000" min="0" oninput="updatePreview()" required />
-        <input id="emi" type="number" value="100" min="1" oninput="updatePreview()" required />
-        <input id="count" type="number" value="100" min="1" oninput="updatePreview()" required />
-        <input id="penalty" type="number" value="0" min="0" />
+        <input id="sanctioned" type="number" min="1" oninput="updatePreview()" required />
+        <input id="advance" type="number" min="0" oninput="updatePreview()" required />
+        <input id="emi" type="number" min="1" oninput="updatePreview()" required />
+        <input id="count" type="number" min="1" oninput="updatePreview()" required />
+        <input id="penalty" type="number" min="0" />
         <select id="freq">
           <option value="daily" id="fDaily"></option>
           <option value="weekly" id="fWeekly"></option>
           <option value="monthly" id="fMonthly"></option>
         </select>
         <label class="chk full"><input type="checkbox" id="skipSun" /> <span id="skipSunTxt"></span></label>
-        <div class="preview full" id="loanPreview"></div>
+        <div class="preview empty full" id="loanPreview"></div>
         <button class="btn full" type="submit" id="createBtn"></button>
       </form>
     </section>
@@ -285,8 +287,13 @@
         asActive: "चालू", asDue: "बकाया", asClosed: "बंद", asAll: "सभी",
         sortDue: "सबसे ज़्यादा बकाया", sortBal: "कुल बाकी", sortRoute: "रूट अनुसार", sortName: "नाम अनुसार",
         namePh: "ग्राहक का नाम *", phonePh: "मोबाइल (9198...)", areaPh: "एरिया / रूट", guarPh: "गारंटर का नाम",
+        sanctionedPh: "पास राशि / Sanctioned ₹ (जैसे 10000)",
+        advancePh: "एडवांस ब्याज / Advance ₹ (जैसे 2000)",
+        emiPh: "किस्त राशि / EMI ₹ (जैसे 100)",
+        countPh: "कुल किस्तें / Count (जैसे 100)",
         penPh: "जुर्माना प्रति किस्त ₹", fDaily: "डेली", fWeekly: "वीकली", fMonthly: "मंथली",
         skipSun: "रविवार माफ़ रखें (Skip Sundays)", createBtn: "खाता सुरक्षित करें",
+        previewEmpty: "पूर्वावलोकन: ऊपर पास राशि, एडवांस ब्याज, किस्त और संख्या भरें।",
         backupHint: "हर शाम JSON बैकअप डाउनलोड करें। दुकान (हर्ष जनरल स्टोर) का हिसाब अलग रखें।",
         expJson: "JSON बैकअप", expCsv: "CSV डाउनलोड", impJson: "JSON लोड करें",
         syncHint: "Supabase URL, Publishable Key और ईमेल/पासवर्ड सेव करें।",
@@ -311,8 +318,13 @@
         asActive: "Active", asDue: "Overdue", asClosed: "Closed", asAll: "All",
         sortDue: "Highest Overdue", sortBal: "Highest Balance", sortRoute: "By Route", sortName: "By Name",
         namePh: "Borrower Name *", phonePh: "Phone (9198...)", areaPh: "Area / Route", guarPh: "Guarantor Name",
+        sanctionedPh: "Sanctioned Amount ₹ (e.g. 10000)",
+        advancePh: "Advance Interest ₹ (e.g. 2000)",
+        emiPh: "Installment ₹ (e.g. 100)",
+        countPh: "Total Installments (e.g. 100)",
         penPh: "Penalty / miss ₹", fDaily: "Daily", fWeekly: "Weekly", fMonthly: "Monthly",
         skipSun: "Skip Sundays", createBtn: "Save Loan Account",
+        previewEmpty: "Preview: Enter sanctioned amount, advance interest, EMI, and count above.",
         backupHint: "Export JSON every evening. Keep lending separate from shop books.",
         expJson: "Export JSON", expCsv: "Export CSV", impJson: "Import JSON",
         syncHint: "Save Supabase URL, Publishable key, and login email/password.",
@@ -376,6 +388,10 @@
       document.getElementById("phone").placeholder = t("phonePh");
       document.getElementById("area").placeholder = t("areaPh");
       document.getElementById("guarantor").placeholder = t("guarPh");
+      document.getElementById("sanctioned").placeholder = t("sanctionedPh");
+      document.getElementById("advance").placeholder = t("advancePh");
+      document.getElementById("emi").placeholder = t("emiPh");
+      document.getElementById("count").placeholder = t("countPh");
       document.getElementById("penalty").placeholder = t("penPh");
       document.getElementById("skipSunTxt").textContent = t("skipSun");
       document.getElementById("createBtn").textContent = t("createBtn");
@@ -391,13 +407,24 @@
     }
 
     function updatePreview() {
-      const s = +document.getElementById("sanctioned").value || 0;
-      const a = +document.getElementById("advance").value || 0;
-      const emi = +document.getElementById("emi").value || 1;
-      const cnt = +document.getElementById("count").value || 0;
+      const el = document.getElementById("loanPreview");
+      const sRaw = document.getElementById("sanctioned").value;
+      const aRaw = document.getElementById("advance").value;
+      const emiRaw = document.getElementById("emi").value;
+      const cntRaw = document.getElementById("count").value;
+      if (sRaw === "" && aRaw === "" && emiRaw === "" && cntRaw === "") {
+        el.classList.add("empty");
+        el.textContent = t("previewEmpty");
+        return;
+      }
+      const s = +sRaw || 0;
+      const a = +aRaw || 0;
+      const emi = +emiRaw || 0;
+      const cnt = +cntRaw || 0;
       const net = s - a;
-      document.getElementById("loanPreview").textContent = lang === "hi"
-        ? `पूर्वावलोकन: हाथ में नकद ₹${net} | कुल वसूली लक्ष्य ₹${s} | औसत किस्त ₹${Math.round(s/Math.max(1,cnt))} (सेट: ₹${emi} × ${cnt})`
+      el.classList.remove("empty");
+      el.textContent = lang === "hi"
+        ? `पूर्वावलोकन: हाथ में नकद ₹${net} | कुल वसूली लक्ष्य ₹${s} | योजना: ₹${emi} × ${cnt}`
         : `Preview: Net Cash Handover ₹${net} | Receivable ₹${s} | Plan: ₹${emi} × ${cnt}`;
     }
 
@@ -451,6 +478,7 @@
         settlementDiscount: 0, startDate: today(), status: "active", refinancedFromId: null
       });
       e.target.reset();
+      updatePreview();
       saveDb();
       goPage("route");
     }
