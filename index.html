@@ -102,13 +102,24 @@
     }
     .bnav-btn.active { color:var(--acc); font-weight:700; }
 
-    /* Modal / Detail Sheet */
+    /* Modal / Dialog & Detail Sheet */
     .modal { position:fixed; inset:0; z-index:60; background:rgba(0,0,0,.78); display:none; align-items:flex-end; }
+    .modal.center { align-items:center; padding:16px; }
     .modal.open { display:flex; }
     .sheet {
       width:100%; max-width:920px; margin:0 auto; max-height:88vh; overflow:auto;
       background:var(--surface); border-top:1px solid var(--line); border-radius:18px 18px 0 0; padding:16px;
     }
+    .dialog {
+      width:100%; max-width:460px; max-height:88vh; overflow:auto;
+      background:var(--surface); border:1px solid var(--line); border-radius:16px; padding:16px;
+    }
+    .dlg-rows { display:grid; gap:7px; margin-top:10px; font-size:.88rem; }
+    .dlg-row { display:flex; justify-content:space-between; gap:12px; border-bottom:1px solid var(--line); padding-bottom:6px; }
+    .dlg-row span:first-child { color:var(--mut); }
+    .dlg-row span:last-child { font-weight:600; text-align:right; }
+    .dlg-actions { display:flex; gap:8px; margin-top:14px; }
+    .dlg-actions button { flex:1; }
     table { width:100%; border-collapse:collapse; font-size:.83rem; margin-top:8px; }
     th,td { border-bottom:1px solid var(--line); padding:7px 6px; text-align:left; }
     tr.sun td { color:#fbbf24; background:rgba(245,158,11,.07); }
@@ -195,13 +206,13 @@
 
     <!-- PAGE 3: ADD CUSTOMER & LOAN -->
     <section class="page" id="page-add">
-      <form class="card form-grid" onsubmit="addLoan(event)">
+      <form id="loanForm" class="card form-grid" onsubmit="openConfirmLoanDialog(event)">
         <input id="name" required />
         <input id="phone" />
         <input id="area" />
         <input id="guarantor" />
         <input id="sanctioned" type="number" min="1" oninput="updatePreview()" required />
-        <input id="advance" type="number" min="0" oninput="updatePreview()" required />
+        <input id="fileCharge" type="number" min="0" oninput="updatePreview()" required />
         <input id="emi" type="number" min="1" oninput="updatePreview()" required />
         <input id="count" type="number" min="1" oninput="updatePreview()" required />
         <input id="penalty" type="number" min="0" />
@@ -250,6 +261,19 @@
     </section>
   </main>
 
+  <!-- CONFIRM NEW LOAN DIALOG -->
+  <div class="modal center" id="confirmLoanModal">
+    <div class="dialog">
+      <b id="confirmTitle" style="font-size:1.05rem;"></b>
+      <div class="mut" id="confirmSub" style="margin-top:3px;"></div>
+      <div class="dlg-rows" id="confirmRows"></div>
+      <div class="dlg-actions">
+        <button class="btn sec" type="button" onclick="editLoanDraft()" id="editDraftBtn"></button>
+        <button class="btn" type="button" onclick="confirmSaveLoan()" id="confirmLoanBtn"></button>
+      </div>
+    </div>
+  </div>
+
   <!-- BORROWER DETAIL SHEET -->
   <div class="modal" id="detailModal" onclick="if(event.target===this)closeDetail()">
     <div class="sheet" id="detailContent"></div>
@@ -268,6 +292,7 @@
     let lang = localStorage.getItem("vasool_lang_v1") || "hi";
     let currentPage = "route";
     let sessionUnlocked = false;
+    let pendingLoanDraft = null;
     let db = JSON.parse(localStorage.getItem(DB_KEY) || '{"loans":[],"collections":[]}');
     let cfg = JSON.parse(localStorage.getItem(CFG_KEY) || '{"sbUrl":"","sbKey":"","email":"","password":"","pinHash":""}');
 
@@ -288,17 +313,25 @@
         sortDue: "सबसे ज़्यादा बकाया", sortBal: "कुल बाकी", sortRoute: "रूट अनुसार", sortName: "नाम अनुसार",
         namePh: "ग्राहक का नाम *", phonePh: "मोबाइल (9198...)", areaPh: "एरिया / रूट", guarPh: "गारंटर का नाम",
         sanctionedPh: "पास राशि / Sanctioned ₹ (जैसे 10000)",
-        advancePh: "फाइल चार्ज/ File Charge ₹ (जैसे 2000)",
+        fileChargePh: "फाइल चार्ज / File Charge ₹ (जैसे 2000)",
         emiPh: "किस्त राशि / EMI ₹ (जैसे 100)",
         countPh: "कुल किस्तें / Count (जैसे 100)",
         penPh: "जुर्माना प्रति किस्त ₹", fDaily: "डेली", fWeekly: "वीकली", fMonthly: "मंथली",
-        skipSun: "रविवार माफ़ रखें (Skip Sundays)", createBtn: "खाता सुरक्षित करें",
-        previewEmpty: "पूर्वावलोकन: ऊपर पास राशि, एडवांस ब्याज, किस्त और संख्या भरें।",
+        skipSun: "रविवार माफ़ रखें (Skip Sundays)", createBtn: "सेव करें (जांच के लिए)",
+        previewEmpty: "पूर्वावलोकन: ऊपर पास राशि, फाइल चार्ज, किस्त और संख्या भरें।",
+        confirmTitle: "लोन विवरण की पुष्टि करें",
+        confirmSub: "सेव करने से पहले सभी जानकारी जांच लें।",
+        editDraftBtn: "Edit (बदलें)",
+        confirmLoanBtn: "Confirm Loan",
+        lblName: "ग्राहक का नाम", lblPhone: "मोबाइल", lblArea: "एरिया / रूट", lblGuar: "गारंटर",
+        lblSanctioned: "पास राशि", lblFileCharge: "फाइल चार्ज", lblNetGiven: "हाथ में दिए (Net)",
+        lblEmi: "किस्त राशि", lblCount: "कुल किस्तें", lblPenalty: "जुर्माना / मिस",
+        lblFreq: "अवधि", lblSkipSun: "रविवार माफ़", yes: "हाँ", no: "नहीं",
         backupHint: "हर शाम JSON बैकअप डाउनलोड करें। दुकान (हर्ष जनरल स्टोर) का हिसाब अलग रखें।",
         expJson: "JSON बैकअप", expCsv: "CSV डाउनलोड", impJson: "JSON लोड करें",
         syncHint: "Supabase URL, Publishable Key और ईमेल/पासवर्ड सेव करें।",
         saveCfg: "सेव करें", syncNow: "सिंक करें", disPin: "पिन हटाएं",
-        netGiven: "हाथ में दिए", paid: "जमा", bal: "बाकी", overdue: "बकाया",
+        fileChargeShort: "फाइल चार्ज", netGiven: "हाथ में दिए", paid: "जमा", bal: "बाकी", overdue: "बकाया",
         cash: "+ नकद", upi: "+ UPI", custom: "राशि", pen: "+ जुर्माना", roll: "खाता पलट", close: "छूट बंद", wa: "व्हाट्सएप",
         empty: "कोई खाता नहीं मिला।",
         receipt: (l, p, b) => `रसीद (${l.name}): जमा ₹${p}/${l.sanctioned} (${(p/l.emi).toFixed(1)}/${l.count}). बाकी: ₹${b}.`
@@ -319,17 +352,25 @@
         sortDue: "Highest Overdue", sortBal: "Highest Balance", sortRoute: "By Route", sortName: "By Name",
         namePh: "Borrower Name *", phonePh: "Phone (9198...)", areaPh: "Area / Route", guarPh: "Guarantor Name",
         sanctionedPh: "Sanctioned Amount ₹ (e.g. 10000)",
-        advancePh: "Advance Interest ₹ (e.g. 2000)",
+        fileChargePh: "File Charge ₹ (e.g. 2000)",
         emiPh: "Installment ₹ (e.g. 100)",
         countPh: "Total Installments (e.g. 100)",
         penPh: "Penalty / miss ₹", fDaily: "Daily", fWeekly: "Weekly", fMonthly: "Monthly",
-        skipSun: "Skip Sundays", createBtn: "Save Loan Account",
-        previewEmpty: "Preview: Enter sanctioned amount, advance interest, EMI, and count above.",
+        skipSun: "Skip Sundays", createBtn: "Review & Save Loan",
+        previewEmpty: "Preview: Enter sanctioned amount, file charge, EMI, and count above.",
+        confirmTitle: "Confirm Loan Details",
+        confirmSub: "Review all details before saving to the ledger.",
+        editDraftBtn: "Edit",
+        confirmLoanBtn: "Confirm Loan",
+        lblName: "Borrower Name", lblPhone: "Phone", lblArea: "Area / Route", lblGuar: "Guarantor",
+        lblSanctioned: "Sanctioned", lblFileCharge: "File Charge", lblNetGiven: "Net Cash Given",
+        lblEmi: "Installment", lblCount: "Total Installments", lblPenalty: "Penalty / Miss",
+        lblFreq: "Frequency", lblSkipSun: "Skip Sundays", yes: "Yes", no: "No",
         backupHint: "Export JSON every evening. Keep lending separate from shop books.",
         expJson: "Export JSON", expCsv: "Export CSV", impJson: "Import JSON",
         syncHint: "Save Supabase URL, Publishable key, and login email/password.",
         saveCfg: "Save", syncNow: "Sync Now", disPin: "Disable PIN",
-        netGiven: "Net Given", paid: "Paid", bal: "Bal", overdue: "Overdue",
+        fileChargeShort: "File Charge", netGiven: "Net Given", paid: "Paid", bal: "Bal", overdue: "Overdue",
         cash: "+ Cash", upi: "+ UPI", custom: "Custom", pen: "+ Penalty", roll: "Rollover", close: "Rebate Close", wa: "WhatsApp",
         empty: "No accounts found.",
         receipt: (l, p, b) => `Receipt (${l.name}): Paid ₹${p}/${l.sanctioned} (${(p/l.emi).toFixed(1)}/${l.count}). Balance: ₹${b}.`
@@ -363,6 +404,9 @@
       localStorage.setItem("vasool_lang_v1", lang);
       applyLabels();
       goPage(currentPage);
+      if (pendingLoanDraft && document.getElementById("confirmLoanModal").classList.contains("open")) {
+        renderConfirmLoanDialog();
+      }
     }
 
     function applyLabels() {
@@ -389,12 +433,16 @@
       document.getElementById("area").placeholder = t("areaPh");
       document.getElementById("guarantor").placeholder = t("guarPh");
       document.getElementById("sanctioned").placeholder = t("sanctionedPh");
-      document.getElementById("advance").placeholder = t("advancePh");
+      document.getElementById("fileCharge").placeholder = t("fileChargePh");
       document.getElementById("emi").placeholder = t("emiPh");
       document.getElementById("count").placeholder = t("countPh");
       document.getElementById("penalty").placeholder = t("penPh");
       document.getElementById("skipSunTxt").textContent = t("skipSun");
       document.getElementById("createBtn").textContent = t("createBtn");
+      document.getElementById("confirmTitle").textContent = t("confirmTitle");
+      document.getElementById("confirmSub").textContent = t("confirmSub");
+      document.getElementById("editDraftBtn").textContent = t("editDraftBtn");
+      document.getElementById("confirmLoanBtn").textContent = t("confirmLoanBtn");
       document.getElementById("backupHint").textContent = t("backupHint");
       document.getElementById("expJsonBtn").textContent = t("expJson");
       document.getElementById("expCsvBtn").textContent = t("expCsv");
@@ -409,23 +457,23 @@
     function updatePreview() {
       const el = document.getElementById("loanPreview");
       const sRaw = document.getElementById("sanctioned").value;
-      const aRaw = document.getElementById("advance").value;
+      const fRaw = document.getElementById("fileCharge").value;
       const emiRaw = document.getElementById("emi").value;
       const cntRaw = document.getElementById("count").value;
-      if (sRaw === "" && aRaw === "" && emiRaw === "" && cntRaw === "") {
+      if (sRaw === "" && fRaw === "" && emiRaw === "" && cntRaw === "") {
         el.classList.add("empty");
         el.textContent = t("previewEmpty");
         return;
       }
       const s = +sRaw || 0;
-      const a = +aRaw || 0;
+      const f = +fRaw || 0;
       const emi = +emiRaw || 0;
       const cnt = +cntRaw || 0;
-      const net = s - a;
+      const net = s - f;
       el.classList.remove("empty");
       el.textContent = lang === "hi"
-        ? `पूर्वावलोकन: हाथ में नकद ₹${net} | कुल वसूली लक्ष्य ₹${s} | योजना: ₹${emi} × ${cnt}`
-        : `Preview: Net Cash Handover ₹${net} | Receivable ₹${s} | Plan: ₹${emi} × ${cnt}`;
+        ? `पूर्वावलोकन: हाथ में नकद ₹${net} | फाइल चार्ज ₹${f} | कुल वसूली ₹${s} | योजना: ₹${emi} × ${cnt}`
+        : `Preview: Net Cash Handover ₹${net} | File Charge ₹${f} | Receivable ₹${s} | Plan: ₹${emi} × ${cnt}`;
     }
 
     function saveDb() { localStorage.setItem(DB_KEY, JSON.stringify(db)); render(); }
@@ -459,25 +507,69 @@
       } else document.getElementById("pinMsg").textContent = t("wrongPin");
     }
 
-    function addLoan(e) {
+    function openConfirmLoanDialog(e) {
       e.preventDefault();
       const s = +document.getElementById("sanctioned").value;
-      const a = +document.getElementById("advance").value;
-      db.loans.unshift({
+      const fc = +document.getElementById("fileCharge").value;
+      pendingLoanDraft = {
         id: crypto.randomUUID(),
         name: document.getElementById("name").value.trim(),
         phone: document.getElementById("phone").value.trim(),
         area: document.getElementById("area").value.trim(),
         guarantor: document.getElementById("guarantor").value.trim(),
-        sanctioned: s, advance: a, netDisbursed: s - a,
+        sanctioned: s,
+        fileCharge: fc,
+        advance: fc, // kept for backward compatibility with existing schema/backups
+        netDisbursed: s - fc,
         emi: +document.getElementById("emi").value,
         count: +document.getElementById("count").value,
         penaltyPerMiss: +document.getElementById("penalty").value || 0,
         freq: document.getElementById("freq").value,
         skipSundays: document.getElementById("skipSun").checked,
-        settlementDiscount: 0, startDate: today(), status: "active", refinancedFromId: null
-      });
-      e.target.reset();
+        settlementDiscount: 0,
+        startDate: today(),
+        status: "active",
+        refinancedFromId: null
+      };
+      renderConfirmLoanDialog();
+      document.getElementById("confirmLoanModal").classList.add("open");
+    }
+
+    function renderConfirmLoanDialog() {
+      const d = pendingLoanDraft;
+      if (!d) return;
+      const freqLabel = d.freq === "daily" ? t("fDaily") : d.freq === "weekly" ? t("fWeekly") : t("fMonthly");
+      const rows = [
+        [t("lblName"), esc(d.name)],
+        [t("lblPhone"), esc(d.phone || "-")],
+        [t("lblArea"), esc(d.area || "-")],
+        [t("lblGuar"), esc(d.guarantor || "-")],
+        [t("lblSanctioned"), `₹${d.sanctioned}`],
+        [t("lblFileCharge"), `₹${d.fileCharge}`],
+        [t("lblNetGiven"), `₹${d.netDisbursed}`],
+        [t("lblEmi"), `₹${d.emi}`],
+        [t("lblCount"), `${d.count}`],
+        [t("lblPenalty"), `₹${d.penaltyPerMiss}`],
+        [t("lblFreq"), freqLabel],
+        [t("lblSkipSun"), d.skipSundays ? t("yes") : t("no")]
+      ];
+      document.getElementById("confirmRows").innerHTML = rows
+        .map(([k, v]) => `<div class="dlg-row"><span>${k}</span><span>${v}</span></div>`).join("");
+    }
+
+    function editLoanDraft() {
+      // Close dialog without saving; all form inputs remain prefilled for editing.
+      document.getElementById("confirmLoanModal").classList.remove("open");
+      pendingLoanDraft = null;
+      document.getElementById("name").focus();
+    }
+
+    function confirmSaveLoan() {
+      if (!pendingLoanDraft) return;
+      db.loans.unshift(pendingLoanDraft);
+      pendingLoanDraft = null;
+      document.getElementById("confirmLoanModal").classList.remove("open");
+      document.getElementById("loanForm").reset();
       updatePreview();
       saveDb();
       goPage("route");
@@ -523,11 +615,12 @@
       const oldLoan = db.loans.find(l => l.id === loanId);
       const rem = Math.max(0, oldLoan.sanctioned - paidTotal(oldLoan.id) - discountTotal(oldLoan));
       const ns = Number(prompt("New sanctioned (₹):", oldLoan.sanctioned)); if (!ns) return;
-      const na = Number(prompt("New advance interest (₹):", oldLoan.advance));
-      const net = ns - na - rem;
+      const prevCharge = oldLoan.fileCharge ?? oldLoan.advance ?? 0;
+      const nf = Number(prompt("New file charge (₹):", prevCharge));
+      const net = ns - nf - rem;
       if (!confirm(`Close old balance ₹${rem} & rollover?\nNet cash to hand over: ₹${net}`)) return;
       oldLoan.status = "closed";
-      db.loans.unshift({ ...oldLoan, id: crypto.randomUUID(), sanctioned: ns, advance: na, netDisbursed: net, startDate: today(), status: "active", refinancedFromId: oldLoan.id });
+      db.loans.unshift({ ...oldLoan, id: crypto.randomUUID(), sanctioned: ns, fileCharge: nf, advance: nf, netDisbursed: net, startDate: today(), status: "active", refinancedFromId: oldLoan.id });
       saveDb(); closeDetail();
     }
 
@@ -554,13 +647,14 @@
       if (!l) return;
       const paid = paidTotal(l.id);
       const bal = Math.max(0, l.sanctioned - paid - discountTotal(l));
+      const fc = l.fileCharge ?? l.advance ?? 0;
       const rows = db.collections.filter(c => c.loanId === l.id).sort((a,b) => b.collectedDate.localeCompare(a.collectedDate));
       document.getElementById("detailContent").innerHTML = `
         <div class="row">
           <div><b>${esc(l.name)}</b> <span class="pill">${esc(l.area || "-")}</span> <span class="pill">${l.freq}</span></div>
           <button class="btn sec sm" onclick="closeDetail()">✕</button>
         </div>
-        <div class="mut" style="margin-top:6px;">${t("netGiven")}: ₹${l.netDisbursed} | ${t("paid")}: ₹${paid} | ${t("bal")}: ₹${bal} | ${esc(l.guarantor || "")}</div>
+        <div class="mut" style="margin-top:6px;">${t("fileChargeShort")}: ₹${fc} | ${t("netGiven")}: ₹${l.netDisbursed} | ${t("paid")}: ₹${paid} | ${t("bal")}: ₹${bal} | ${esc(l.guarantor || "")}</div>
         <div class="actions">
           <button class="btn sm" onclick="recordPay('${l.id}','cash','installment')">${t("cash")}</button>
           <button class="btn sec sm" onclick="recordPay('${l.id}','upi','installment')">${t("upi")}</button>
@@ -584,10 +678,11 @@
       a.download = `vasool-backup-${today()}.json`; a.click();
     }
     function exportCsv() {
-      const rows = [["id","name","phone","area","freq","sanctioned","advance","net_disbursed","paid","balance","status"]];
+      const rows = [["id","name","phone","area","freq","sanctioned","file_charge","net_disbursed","paid","balance","status"]];
       for (const l of db.loans) {
         const p = paidTotal(l.id);
-        rows.push([l.id,l.name,l.phone,l.area,l.freq,l.sanctioned,l.advance,l.netDisbursed,p,Math.max(0,l.sanctioned-p-discountTotal(l)),l.status]);
+        const fc = l.fileCharge ?? l.advance ?? 0;
+        rows.push([l.id,l.name,l.phone,l.area,l.freq,l.sanctioned,fc,l.netDisbursed,p,Math.max(0,l.sanctioned-p-discountTotal(l)),l.status]);
       }
       const csv = rows.map(r => r.map(v => `"${String(v??"").replace(/"/g,'""')}"`).join(",")).join("\n");
       const a = document.createElement("a");
@@ -613,7 +708,7 @@
         const uid = auth.user.id;
         if (db.loans.length) {
           await fetch(`${cfg.sbUrl}/rest/v1/loans`, { method: "POST", headers: { ...h, Prefer: "resolution=merge-duplicates" },
-            body: JSON.stringify(db.loans.map(l => ({ id:l.id, owner_id:uid, borrower_name:l.name, phone:l.phone||null, area_route:l.area||null, guarantor_name:l.guarantor||null, principal_sanctioned:l.sanctioned, advance_interest:l.advance, net_disbursed:l.netDisbursed, frequency:l.freq, installment_amount:l.emi, total_installments:l.count, start_date:l.startDate, skip_sundays:!!l.skipSundays, penalty_per_miss:l.penaltyPerMiss||0, refinanced_from_id:l.refinancedFromId||null, status:l.status })))
+            body: JSON.stringify(db.loans.map(l => ({ id:l.id, owner_id:uid, borrower_name:l.name, phone:l.phone||null, area_route:l.area||null, guarantor_name:l.guarantor||null, principal_sanctioned:l.sanctioned, advance_interest:l.fileCharge ?? l.advance ?? 0, net_disbursed:l.netDisbursed, frequency:l.freq, installment_amount:l.emi, total_installments:l.count, start_date:l.startDate, skip_sundays:!!l.skipSundays, penalty_per_miss:l.penaltyPerMiss||0, refinanced_from_id:l.refinancedFromId||null, status:l.status })))
           });
         }
         if (db.collections.length) {
@@ -626,7 +721,10 @@
           fetch(`${cfg.sbUrl}/rest/v1/collections?select=*`, { headers: h }).then(r => r.json())
         ]);
         const lm = new Map(db.loans.map(l => [l.id, l]));
-        for (const r of (rLoans||[])) lm.set(r.id, { id:r.id, name:r.borrower_name, phone:r.phone||"", area:r.area_route||"", guarantor:r.guarantor_name||"", sanctioned:+r.principal_sanctioned, advance:+r.advance_interest, netDisbursed:+r.net_disbursed, freq:r.frequency, emi:+r.installment_amount, count:+r.total_installments, startDate:r.start_date, skipSundays:!!r.skip_sundays, penaltyPerMiss:+(r.penalty_per_miss||0), settlementDiscount:+(r.settlement_discount||0), refinancedFromId:r.refinanced_from_id||null, status:r.status });
+        for (const r of (rLoans||[])) {
+          const fc = +r.advance_interest;
+          lm.set(r.id, { id:r.id, name:r.borrower_name, phone:r.phone||"", area:r.area_route||"", guarantor:r.guarantor_name||"", sanctioned:+r.principal_sanctioned, fileCharge:fc, advance:fc, netDisbursed:+r.net_disbursed, freq:r.frequency, emi:+r.installment_amount, count:+r.total_installments, startDate:r.start_date, skipSundays:!!r.skip_sundays, penaltyPerMiss:+(r.penalty_per_miss||0), settlementDiscount:+(r.settlement_discount||0), refinancedFromId:r.refinanced_from_id||null, status:r.status });
+        }
         db.loans = [...lm.values()];
         const cm = new Map(db.collections.map(c => [c.id, c]));
         for (const r of (rCols||[])) cm.set(r.id, { id:r.id, loanId:r.loan_id, entryType:r.entry_type, amount:+r.amount, mode:r.mode, collectedDate:r.collected_date });
