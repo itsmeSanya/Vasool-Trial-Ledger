@@ -235,11 +235,29 @@
         <div class="actions">
           <button class="btn sec" onclick="exportJson()" id="expJsonBtn"></button>
           <button class="btn sec" onclick="exportCsv()" id="expCsvBtn"></button>
+          <button class="btn sec" onclick="exportCollectionsCsv()" id="expColsCsvBtn"></button>
           <label class="btn sec sm" style="display:inline-flex;align-items:center;cursor:pointer;">
             <span id="impJsonTxt"></span>
             <input type="file" accept="application/json" hidden onchange="importJson(event)" />
           </label>
         </div>
+      </div>
+      <div class="card">
+        <b id="csvImportTitle"></b>
+        <div class="mut" style="margin:6px 0 10px;" id="csvImportHint"></div>
+        <div class="actions">
+          <label class="btn sm" style="display:inline-flex;align-items:center;cursor:pointer;">
+            <span id="impLoansCsvTxt"></span>
+            <input type="file" accept=".csv,text/csv" hidden onchange="importLoansCsv(event)" />
+          </label>
+          <label class="btn warn sm" style="display:inline-flex;align-items:center;cursor:pointer;">
+            <span id="impColsCsvTxt"></span>
+            <input type="file" accept=".csv,text/csv" hidden onchange="importCollectionsCsv(event)" />
+          </label>
+          <button class="btn sec sm" onclick="downloadLoanCsvTemplate()" id="tplLoansBtn"></button>
+          <button class="btn sec sm" onclick="downloadColsCsvTemplate()" id="tplColsBtn"></button>
+        </div>
+        <div class="mut" id="importLog" style="margin-top:10px;"></div>
       </div>
     </section>
 
@@ -328,7 +346,11 @@
         lblEmi: "किस्त राशि", lblCount: "कुल किस्तें", lblPenalty: "जुर्माना / मिस",
         lblFreq: "अवधि", lblSkipSun: "रविवार माफ़", yes: "हाँ", no: "नहीं",
         backupHint: "हर शाम JSON बैकअप डाउनलोड करें। दुकान (हर्ष जनरल स्टोर) का हिसाब अलग रखें।",
-        expJson: "JSON बैकअप", expCsv: "CSV डाउनलोड", impJson: "JSON लोड करें",
+        expJson: "JSON बैकअप", expCsv: "Loans CSV", expColsCsv: "Installments CSV", impJson: "JSON लोड करें",
+        csvImportTitle: "पुरानी डायरी CSV अपलोड (ट्रायल)",
+        csvImportHint: "पहले Loans CSV अपलोड करें, फिर Installments CSV (loan_id या name से अपने-आप जुड़ेगी)।",
+        impLoansCsv: "Upload Loans CSV", impColsCsv: "Upload Installments CSV",
+        tplLoans: "Loans Template", tplCols: "Installments Template",
         syncHint: "Supabase URL, Publishable Key और ईमेल/पासवर्ड सेव करें।",
         saveCfg: "सेव करें", syncNow: "सिंक करें", disPin: "पिन हटाएं",
         fileChargeShort: "फाइल चार्ज", netGiven: "हाथ में दिए", paid: "जमा", bal: "बाकी", overdue: "बकाया",
@@ -367,7 +389,11 @@
         lblEmi: "Installment", lblCount: "Total Installments", lblPenalty: "Penalty / Miss",
         lblFreq: "Frequency", lblSkipSun: "Skip Sundays", yes: "Yes", no: "No",
         backupHint: "Export JSON every evening. Keep lending separate from shop books.",
-        expJson: "Export JSON", expCsv: "Export CSV", impJson: "Import JSON",
+        expJson: "Export JSON", expCsv: "Loans CSV", expColsCsv: "Installments CSV", impJson: "Import JSON",
+        csvImportTitle: "Upload Past Ledger CSV (Trial)",
+        csvImportHint: "Upload Loans CSV first, then Installments CSV (links via loan_id or borrower name).",
+        impLoansCsv: "Upload Loans CSV", impColsCsv: "Upload Installments CSV",
+        tplLoans: "Loans Template", tplCols: "Installments Template",
         syncHint: "Save Supabase URL, Publishable key, and login email/password.",
         saveCfg: "Save", syncNow: "Sync Now", disPin: "Disable PIN",
         fileChargeShort: "File Charge", netGiven: "Net Given", paid: "Paid", bal: "Bal", overdue: "Overdue",
@@ -446,7 +472,14 @@
       document.getElementById("backupHint").textContent = t("backupHint");
       document.getElementById("expJsonBtn").textContent = t("expJson");
       document.getElementById("expCsvBtn").textContent = t("expCsv");
+      document.getElementById("expColsCsvBtn").textContent = t("expColsCsv");
       document.getElementById("impJsonTxt").textContent = t("impJson");
+      document.getElementById("csvImportTitle").textContent = t("csvImportTitle");
+      document.getElementById("csvImportHint").textContent = t("csvImportHint");
+      document.getElementById("impLoansCsvTxt").textContent = t("impLoansCsv");
+      document.getElementById("impColsCsvTxt").textContent = t("impColsCsv");
+      document.getElementById("tplLoansBtn").textContent = t("tplLoans");
+      document.getElementById("tplColsBtn").textContent = t("tplCols");
       document.getElementById("syncHint").textContent = t("syncHint");
       document.getElementById("saveCfgBtn").textContent = t("saveCfg");
       document.getElementById("syncNowBtn").textContent = t("syncNow");
@@ -519,7 +552,7 @@
         guarantor: document.getElementById("guarantor").value.trim(),
         sanctioned: s,
         fileCharge: fc,
-        advance: fc, // kept for backward compatibility with existing schema/backups
+        advance: fc,
         netDisbursed: s - fc,
         emi: +document.getElementById("emi").value,
         count: +document.getElementById("count").value,
@@ -558,7 +591,6 @@
     }
 
     function editLoanDraft() {
-      // Close dialog without saving; all form inputs remain prefilled for editing.
       document.getElementById("confirmLoanModal").classList.remove("open");
       pendingLoanDraft = null;
       document.getElementById("name").focus();
@@ -573,6 +605,149 @@
       updatePreview();
       saveDb();
       goPage("route");
+    }
+
+    // CSV Parser (handles quoted values & CRLF)
+    function parseCsv(text) {
+      const rows = [];
+      let row = [], cell = "", inQuotes = false;
+      const clean = text.replace(/^\uFEFF/, "");
+      for (let i = 0; i < clean.length; i++) {
+        const ch = clean[i], next = clean[i + 1];
+        if (inQuotes) {
+          if (ch === '"' && next === '"') { cell += '"'; i++; }
+          else if (ch === '"') inQuotes = false;
+          else cell += ch;
+        } else {
+          if (ch === '"') inQuotes = true;
+          else if (ch === ',') { row.push(cell); cell = ""; }
+          else if (ch === '\n' || (ch === '\r' && next === '\n')) {
+            if (ch === '\r') i++;
+            row.push(cell); rows.push(row); row = []; cell = "";
+          } else cell += ch;
+        }
+      }
+      if (cell.length || row.length) { row.push(cell); rows.push(row); }
+      const nonEmpty = rows.filter(r => r.some(v => String(v).trim() !== ""));
+      if (!nonEmpty.length) return [];
+      const headers = nonEmpty[0].map(h => String(h).trim().toLowerCase().replace(/\s+/g, "_"));
+      return nonEmpty.slice(1).map(r => {
+        const obj = {};
+        headers.forEach((h, idx) => { obj[h] = String(r[idx] ?? "").trim(); });
+        return obj;
+      });
+    }
+
+    function toBool(v) { return ["1","true","yes","y","haan","ha"].includes(String(v || "").toLowerCase()); }
+
+    function importLoansCsv(e) {
+      const f = e.target.files?.[0]; if (!f) return;
+      f.text().then(txt => {
+        const recs = parseCsv(txt);
+        let added = 0, skipped = 0;
+        const existingIds = new Set(db.loans.map(l => l.id));
+        for (const r of recs) {
+          const name = r.name || r.borrower_name || "";
+          const s = Number(r.sanctioned || r.principal_sanctioned || 0);
+          const emi = Number(r.emi || r.installment_amount || 0);
+          const count = Number(r.count || r.total_installments || 0);
+          if (!name || s <= 0 || emi <= 0 || count <= 0) { skipped++; continue; }
+          const id = r.id || crypto.randomUUID();
+          if (existingIds.has(id)) { skipped++; continue; }
+          const fc = Number(r.file_charge ?? r.advance ?? r.advance_interest ?? 0) || 0;
+          const net = r.net_disbursed !== "" && r.net_disbursed != null ? Number(r.net_disbursed) : (s - fc);
+          const freq = ["daily","weekly","monthly"].includes((r.freq || r.frequency || "").toLowerCase())
+            ? (r.freq || r.frequency).toLowerCase() : "daily";
+          db.loans.unshift({
+            id,
+            name,
+            phone: r.phone || "",
+            area: r.area || r.area_route || "",
+            guarantor: r.guarantor || r.guarantor_name || "",
+            sanctioned: s,
+            fileCharge: fc,
+            advance: fc,
+            netDisbursed: net,
+            emi,
+            count,
+            penaltyPerMiss: Number(r.penalty || r.penalty_per_miss || 0) || 0,
+            freq,
+            skipSundays: toBool(r.skip_sundays || r.skip_sunday),
+            settlementDiscount: Number(r.settlement_discount || 0) || 0,
+            startDate: r.start_date || today(),
+            status: (r.status || "active").toLowerCase() === "closed" ? "closed" : "active",
+            refinancedFromId: r.refinanced_from_id || null
+          });
+          existingIds.add(id);
+          added++;
+        }
+        saveDb();
+        document.getElementById("importLog").textContent =
+          `Loans CSV: ${added} imported, ${skipped} skipped.`;
+      });
+      e.target.value = "";
+    }
+
+    function importCollectionsCsv(e) {
+      const f = e.target.files?.[0]; if (!f) return;
+      f.text().then(txt => {
+        const recs = parseCsv(txt);
+        let added = 0, skipped = 0;
+        const loanById = new Map(db.loans.map(l => [l.id, l]));
+        const loanByName = new Map(db.loans.filter(l => l.status === "active").map(l => [l.name.toLowerCase(), l]));
+        const existingIds = new Set(db.collections.map(c => c.id));
+        const existingKeys = new Set(db.collections.map(c => `${c.loanId}|${c.collectedDate}|${c.entryType}|${c.amount}|${c.mode}`));
+        for (const r of recs) {
+          const amt = Number(r.amount || 0);
+          if (amt <= 0) { skipped++; continue; }
+          let loan = r.loan_id ? loanById.get(r.loan_id) : null;
+          if (!loan && (r.name || r.borrower_name)) {
+            const key = (r.name || r.borrower_name).toLowerCase();
+            loan = loanByName.get(key) || db.loans.find(l => l.name.toLowerCase() === key);
+          }
+          if (!loan) { skipped++; continue; }
+          const id = r.id || crypto.randomUUID();
+          const entryType = ["installment","penalty","discount"].includes((r.entry_type || "").toLowerCase())
+            ? r.entry_type.toLowerCase() : "installment";
+          const mode = (r.mode || "cash").toLowerCase() === "upi" ? "upi" : "cash";
+          const collectedDate = r.collected_date || today();
+          const dedupeKey = `${loan.id}|${collectedDate}|${entryType}|${amt}|${mode}`;
+          if (existingIds.has(id) || existingKeys.has(dedupeKey)) { skipped++; continue; }
+          db.collections.push({ id, loanId: loan.id, entryType, amount: amt, mode, collectedDate });
+          existingIds.add(id);
+          existingKeys.add(dedupeKey);
+          const bal = Math.max(0, loan.sanctioned - paidTotal(loan.id) - discountTotal(loan));
+          if (bal === 0) loan.status = "closed";
+          added++;
+        }
+        saveDb();
+        document.getElementById("importLog").textContent =
+          `Installments CSV: ${added} imported, ${skipped} skipped.`;
+      });
+      e.target.value = "";
+    }
+
+    function downloadTextFile(filename, content, mime) {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([content], { type: mime }));
+      a.download = filename;
+      a.click();
+    }
+
+    function downloadLoanCsvTemplate() {
+      const tpl = [
+        "id,name,phone,area,guarantor,freq,sanctioned,file_charge,net_disbursed,emi,count,penalty,skip_sundays,start_date,status",
+        "loan-101,Ramesh Kumar,919829000001,Bhagwat Vatika,Suresh Ji,daily,10000,2000,8000,100,100,20,true,2026-12-01,active"
+      ].join("\n");
+      downloadTextFile("loans-template.csv", tpl, "text/csv");
+    }
+
+    function downloadColsCsvTemplate() {
+      const tpl = [
+        "id,loan_id,name,entry_type,amount,mode,collected_date",
+        "col-1,loan-101,Ramesh Kumar,installment,100,cash,2026-12-02"
+      ].join("\n");
+      downloadTextFile("installments-template.csv", tpl, "text/csv");
     }
 
     function paidTotal(loanId) {
@@ -673,21 +848,26 @@
     function closeDetail() { document.getElementById("detailModal").classList.remove("open"); }
 
     function exportJson() {
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(new Blob([JSON.stringify(db, null, 2)], { type: "application/json" }));
-      a.download = `vasool-backup-${today()}.json`; a.click();
+      downloadTextFile(`vasool-backup-${today()}.json`, JSON.stringify(db, null, 2), "application/json");
     }
     function exportCsv() {
-      const rows = [["id","name","phone","area","freq","sanctioned","file_charge","net_disbursed","paid","balance","status"]];
+      const rows = [["id","name","phone","area","guarantor","freq","sanctioned","file_charge","net_disbursed","emi","count","penalty","skip_sundays","start_date","paid","balance","status"]];
       for (const l of db.loans) {
         const p = paidTotal(l.id);
         const fc = l.fileCharge ?? l.advance ?? 0;
-        rows.push([l.id,l.name,l.phone,l.area,l.freq,l.sanctioned,fc,l.netDisbursed,p,Math.max(0,l.sanctioned-p-discountTotal(l)),l.status]);
+        rows.push([l.id,l.name,l.phone,l.area,l.guarantor,l.freq,l.sanctioned,fc,l.netDisbursed,l.emi,l.count,l.penaltyPerMiss||0,!!l.skipSundays,l.startDate,p,Math.max(0,l.sanctioned-p-discountTotal(l)),l.status]);
       }
       const csv = rows.map(r => r.map(v => `"${String(v??"").replace(/"/g,'""')}"`).join(",")).join("\n");
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
-      a.download = `vasool-${today()}.csv`; a.click();
+      downloadTextFile(`vasool-loans-${today()}.csv`, csv, "text/csv");
+    }
+    function exportCollectionsCsv() {
+      const nameById = new Map(db.loans.map(l => [l.id, l.name]));
+      const rows = [["id","loan_id","name","entry_type","amount","mode","collected_date"]];
+      for (const c of db.collections) {
+        rows.push([c.id,c.loanId,nameById.get(c.loanId)||"",c.entryType,c.amount,c.mode,c.collectedDate]);
+      }
+      const csv = rows.map(r => r.map(v => `"${String(v??"").replace(/"/g,'""')}"`).join(",")).join("\n");
+      downloadTextFile(`vasool-installments-${today()}.csv`, csv, "text/csv");
     }
     function importJson(e) {
       const f = e.target.files[0]; if (!f) return;
@@ -772,7 +952,6 @@
         <div class="card"><div class="mut">${t("pocket")}</div><div class="big">₹${cashToday - outToday}</div></div>
       `;
 
-      // Route list
       const rq = (document.getElementById("routeSearch").value || "").trim().toLowerCase();
       const rf = document.getElementById("routeFilter").value;
       const rItems = db.loans.filter(l => l.status === "active")
@@ -780,7 +959,6 @@
         .filter(l => !rq || `${l.name} ${l.area}`.toLowerCase().includes(rq));
       document.getElementById("routeList").innerHTML = rItems.map(loanCard).join("") || `<div class="card mut">${t("empty")}</div>`;
 
-      // Accounts / Pending list
       const aq = (document.getElementById("accSearch").value || "").trim().toLowerCase();
       const as = document.getElementById("accStatus").value;
       const sort = document.getElementById("accSort").value;
@@ -794,13 +972,12 @@
         : sort === "route" ? (a.area||"").localeCompare(b.area||"") : a.name.localeCompare(b.name));
       document.getElementById("accList").innerHTML = aItems.map(loanCard).join("") || `<div class="card mut">${t("empty")}</div>`;
 
-      // Reports summary
       const activeLoans = db.loans.filter(l => l.status === "active");
       const totalBal = activeLoans.reduce((s,l) => s + Math.max(0, l.sanctioned - paidTotal(l.id) - discountTotal(l)), 0);
       const totalOverdue = activeLoans.reduce((s,l) => s + expectedDue(l), 0);
       document.getElementById("reportSummary").innerHTML = `
         <b>${t("navReports")}</b>
-        <div class="mut" style="margin-top:6px;">Active Accounts: ${activeLoans.length} | Total Pending Balance: ₹${totalBal} | Total Overdue: ₹${totalOverdue}</div>
+        <div class="mut" style="margin-top:6px;">Active Accounts: ${activeLoans.length} | Total Installments: ${db.collections.length} | Pending Balance: ₹${totalBal} | Overdue: ₹${totalOverdue}</div>
       `;
     }
 
