@@ -1,0 +1,642 @@
+<!doctype html>
+<html lang="hi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="theme-color" content="#000000" />
+  <link rel="manifest" href="./manifest.json" />
+  <title>Vasool Trial Ledger / वसूली खाता</title>
+  <style>
+    :root { --bg:#000; --card:#111; --line:#262626; --txt:#f5f5f5; --mut:#9ca3af; --acc:#22c55e; --warn:#f59e0b; --bad:#ef4444; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:system-ui,sans-serif; background:var(--bg); color:var(--txt); padding:14px; max-width:960px; margin-inline:auto; }
+    h1 { font-size:1.12rem; margin:0; }
+    .top { display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:12px; }
+    .grid { display:grid; gap:10px; grid-template-columns:repeat(auto-fit,minmax(145px,1fr)); margin-bottom:12px; }
+    .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:12px; }
+    .mut { color:var(--mut); font-size:.82rem; }
+    .big { font-size:1.22rem; font-weight:700; margin-top:4px; }
+    form { display:grid; gap:8px; grid-template-columns:repeat(auto-fit,minmax(148px,1fr)); margin-bottom:14px; }
+    input,select,button { background:#181818; color:var(--txt); border:1px solid #333; border-radius:8px; padding:9px; font-size:.9rem; }
+    button { background:var(--acc); color:#000; font-weight:700; border:none; cursor:pointer; }
+    button.sec { background:#222; color:var(--txt); border:1px solid #3a3a3a; }
+    button.warn { background:var(--warn); color:#000; }
+    .row { display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; align-items:center; }
+    .actions { display:flex; gap:6px; flex-wrap:wrap; }
+    .toolbar { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px; align-items:center; }
+    .panel { display:none; margin-bottom:14px; }
+    .panel.open { display:block; }
+    .pill { font-size:.74rem; padding:2px 7px; border-radius:999px; border:1px solid #333; color:var(--mut); }
+    .pill.due { border-color:var(--bad); color:#fca5a5; }
+    .chk { display:flex; align-items:center; gap:6px; font-size:.85rem; color:var(--mut); padding:6px 4px; }
+    #lockScreen { position:fixed; inset:0; background:#000; z-index:50; display:none; align-items:center; justify-content:center; padding:16px; }
+    #lockScreen.show { display:flex; }
+  </style>
+</head>
+<body>
+  <div id="lockScreen">
+    <div class="card" style="width:100%;max-width:340px;">
+      <h2 id="lockTitle" style="margin:0 0 8px;font-size:1.05rem;"></h2>
+      <input id="pinInput" type="password" inputmode="numeric" style="width:100%;margin-bottom:8px;" />
+      <button id="unlockBtn" onclick="unlockPin()" style="width:100%;"></button>
+      <div id="pinMsg" class="mut" style="margin-top:6px;"></div>
+    </div>
+  </div>
+
+  <div class="top">
+    <div>
+      <h1 id="appTitle"></h1>
+      <div class="mut" id="syncStatus"></div>
+    </div>
+    <div class="actions">
+      <button class="sec" onclick="setLang(lang==='hi'?'en':'hi')" id="langBtn"></button>
+      <button class="sec" onclick="togglePanel('syncPanel')" id="cfgBtn"></button>
+      <button class="sec" onclick="lockNow()" id="lockBtn"></button>
+    </div>
+  </div>
+
+  <div id="syncPanel" class="card panel">
+    <div class="mut" id="syncHint" style="margin-bottom:8px;"></div>
+    <div class="grid">
+      <input id="sbUrl" placeholder="Supabase URL (https://xxx.supabase.co)" />
+      <input id="sbKey" placeholder="Publishable Key (sb_publishable_...)" />
+      <input id="sbEmail" placeholder="Email" />
+      <input id="sbPass" type="password" placeholder="Password" />
+      <input id="newPin" type="password" inputmode="numeric" placeholder="PIN (4-6 digits)" />
+    </div>
+    <div class="actions">
+      <button onclick="saveConfig()" id="saveCfgBtn"></button>
+      <button class="sec" onclick="syncSupabase()" id="syncNowBtn"></button>
+      <button class="sec" onclick="clearPin()" id="disPinBtn"></button>
+    </div>
+  </div>
+
+  <div class="grid" id="stats"></div>
+
+  <div class="toolbar">
+    <input id="search" oninput="render()" style="min-width:180px;" />
+    <select id="statusFilter" onchange="render()">
+      <option value="active" id="optActive"></option>
+      <option value="overdue" id="optOverdue"></option>
+      <option value="closed" id="optClosed"></option>
+      <option value="all" id="optAll"></option>
+    </select>
+    <button class="sec" onclick="exportJson()" id="expJsonBtn"></button>
+    <button class="sec" onclick="exportCsv()" id="expCsvBtn"></button>
+    <label class="sec" style="padding:9px;border-radius:8px;cursor:pointer;">
+      <span id="impJsonTxt"></span>
+      <input type="file" accept="application/json" hidden onchange="importJson(event)" />
+    </label>
+  </div>
+
+  <form class="card" onsubmit="addLoan(event)">
+    <input id="name" required />
+    <input id="phone" />
+    <input id="area" />
+    <input id="guarantor" />
+    <input id="sanctioned" type="number" value="10000" min="1" required />
+    <input id="advance" type="number" value="2000" min="0" required />
+    <input id="emi" type="number" value="100" min="1" required />
+    <input id="count" type="number" value="100" min="1" required />
+    <input id="penalty" type="number" value="0" min="0" />
+    <select id="freq">
+      <option value="daily" id="fDaily"></option>
+      <option value="weekly" id="fWeekly"></option>
+      <option value="monthly" id="fMonthly"></option>
+    </select>
+    <label class="chk"><input type="checkbox" id="skipSun" /> <span id="skipSunTxt"></span></label>
+    <button type="submit" id="createBtn"></button>
+  </form>
+
+  <div id="list" class="grid" style="grid-template-columns:1fr;"></div>
+
+  <script>
+    const DB_KEY = "vasool_bilingual_db_v1";
+    const CFG_KEY = "vasool_bilingual_cfg_v1";
+    let lang = localStorage.getItem("vasool_lang_v1") || "hi";
+    let db = JSON.parse(localStorage.getItem(DB_KEY) || '{"loans":[],"collections":[]}');
+    let cfg = JSON.parse(localStorage.getItem(CFG_KEY) || '{"sbUrl":"","sbKey":"","email":"","password":"","pinHash":""}');
+    let sessionUnlocked = false;
+
+    const I18N = {
+      en: {
+        title: "Vasool Trial Ledger",
+        localReady: "Mode: Offline-ready (Local + Supabase)",
+        langSwitch: "हिंदी",
+        cfgBtn: "Sync / PIN",
+        lockBtn: "Lock",
+        lockTitle: "Enter PIN to Unlock",
+        pinPh: "4-6 digit PIN",
+        unlock: "Unlock",
+        wrongPin: "Wrong PIN.",
+        syncHint: "Enter Supabase URL, Publishable key, and login email/password. Leave blank for local-only.",
+        saveCfg: "Save",
+        syncNow: "Sync Now",
+        disPin: "Disable PIN",
+        cashIn: "Cash In Today",
+        upiIn: "UPI In Today",
+        disbursed: "Net Cash Given",
+        pocket: "Pocket Tally (Cash - Out)",
+        searchPh: "Search name or route...",
+        optActive: "Active",
+        optOverdue: "Overdue Only",
+        optClosed: "Closed",
+        optAll: "All",
+        expJson: "Export JSON",
+        expCsv: "Export CSV",
+        impJson: "Import JSON",
+        namePh: "Borrower Name",
+        phonePh: "Phone (e.g. 9198...)",
+        areaPh: "Area / Route",
+        guarPh: "Guarantor (optional)",
+        penPh: "Penalty / miss ₹",
+        fDaily: "Daily",
+        fWeekly: "Weekly",
+        fMonthly: "Monthly",
+        skipSun: "Skip Sundays",
+        createBtn: "+ Create Loan",
+        netGiven: "Net Given",
+        paid: "Paid",
+        bal: "Bal",
+        overdue: "Overdue",
+        cashBtn: "+ Cash",
+        upiBtn: "+ UPI",
+        penBtn: "+ Penalty",
+        rollBtn: "Rollover",
+        closeBtn: "Rebate Close",
+        waBtn: "WhatsApp",
+        empty: "No loans found.",
+        receipt: (l, paid, bal) =>
+          `Receipt (${l.name}): Paid ₹${paid}/${l.sanctioned} (${(paid/l.emi).toFixed(1)}/${l.count} ${l.freq}). Balance: ₹${bal}.`
+      },
+      hi: {
+        title: "वसूली ट्रायल खाता",
+        localReady: "मोड: ऑफलाइन तैयार (लोकल + क्लाउड)",
+        langSwitch: "English",
+        cfgBtn: "सिंक / पिन",
+        lockBtn: "लॉक",
+        lockTitle: "खोलने के लिए पिन डालें",
+        pinPh: "4-6 अंकों का पिन",
+        unlock: "खोलें",
+        wrongPin: "गलत पिन।",
+        syncHint: "Supabase URL, Publishable Key और ईमेल/पासवर्ड भरें। बिना इंटरनेट चलाने के लिए खाली छोड़ें।",
+        saveCfg: "सेव करें",
+        syncNow: "अभी सिंक करें",
+        disPin: "पिन हटाएं",
+        cashIn: "आज नकद वसूली",
+        upiIn: "आज UPI वसूली",
+        disbursed: "आज दिया शुद्ध नकद",
+        pocket: "गल्ला मिलान (नकद - बाहर)",
+        searchPh: "नाम या रूट खोजें...",
+        optActive: "चालू खाते",
+        optOverdue: "बकाया (Overdue)",
+        optClosed: "बंद खाते",
+        optAll: "सभी खाते",
+        expJson: "JSON बैकअप",
+        expCsv: "CSV रिपोर्ट",
+        impJson: "JSON लोड करें",
+        namePh: "ग्राहक का नाम",
+        phonePh: "मोबाइल (जैसे 9198...)",
+        areaPh: "एरिया / रूट",
+        guarPh: "गारंटर का नाम",
+        penPh: "जुर्माना प्रति किस्त ₹",
+        fDaily: "डेली (रोज़)",
+        fWeekly: "वीकली (साप्ताहिक)",
+        fMonthly: "मंथली (मासिक)",
+        skipSun: "रविवार माफ़ रखें",
+        createBtn: "+ नया लोन बनाएं",
+        netGiven: "हाथ में दिए",
+        paid: "जमा",
+        bal: "बाकी",
+        overdue: "बकाया",
+        cashBtn: "+ नकद",
+        upiBtn: "+ UPI",
+        penBtn: "+ जुर्माना",
+        rollBtn: "खाता पलट",
+        closeBtn: "छूट से बंद",
+        waBtn: "व्हाट्सएप",
+        empty: "कोई खाता नहीं मिला।",
+        receipt: (l, paid, bal) =>
+          `रसीद (${l.name}): कुल जमा ₹${paid}/${l.sanctioned} (${(paid/l.emi).toFixed(1)}/${l.count} किस्त). बाकी: ₹${bal}.`
+      }
+    };
+
+    const t = (k) => I18N[lang][k] || I18N.en[k] || k;
+    const today = () => new Date().toISOString().slice(0, 10);
+    const esc = (s) => String(s || "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+
+    function setLang(next) {
+      lang = next;
+      localStorage.setItem("vasool_lang_v1", lang);
+      applyLabels();
+      render();
+    }
+
+    function applyLabels() {
+      document.documentElement.lang = lang;
+      document.getElementById("appTitle").textContent = t("title");
+      document.getElementById("syncStatus").textContent = t("localReady");
+      document.getElementById("langBtn").textContent = t("langSwitch");
+      document.getElementById("cfgBtn").textContent = t("cfgBtn");
+      document.getElementById("lockBtn").textContent = t("lockBtn");
+      document.getElementById("lockTitle").textContent = t("lockTitle");
+      document.getElementById("pinInput").placeholder = t("pinPh");
+      document.getElementById("unlockBtn").textContent = t("unlock");
+      document.getElementById("syncHint").textContent = t("syncHint");
+      document.getElementById("saveCfgBtn").textContent = t("saveCfg");
+      document.getElementById("syncNowBtn").textContent = t("syncNow");
+      document.getElementById("disPinBtn").textContent = t("disPin");
+      document.getElementById("search").placeholder = t("searchPh");
+      document.getElementById("optActive").textContent = t("optActive");
+      document.getElementById("optOverdue").textContent = t("optOverdue");
+      document.getElementById("optClosed").textContent = t("optClosed");
+      document.getElementById("optAll").textContent = t("optAll");
+      document.getElementById("expJsonBtn").textContent = t("expJson");
+      document.getElementById("expCsvBtn").textContent = t("expCsv");
+      document.getElementById("impJsonTxt").textContent = t("impJson");
+      document.getElementById("name").placeholder = t("namePh");
+      document.getElementById("phone").placeholder = t("phonePh");
+      document.getElementById("area").placeholder = t("areaPh");
+      document.getElementById("guarantor").placeholder = t("guarPh");
+      document.getElementById("penalty").placeholder = t("penPh");
+      document.getElementById("fDaily").textContent = t("fDaily");
+      document.getElementById("fWeekly").textContent = t("fWeekly");
+      document.getElementById("fMonthly").textContent = t("fMonthly");
+      document.getElementById("skipSunTxt").textContent = t("skipSun");
+      document.getElementById("createBtn").textContent = t("createBtn");
+    }
+
+    function saveDb() {
+      localStorage.setItem(DB_KEY, JSON.stringify(db));
+      render();
+    }
+
+    function togglePanel(id) {
+      document.getElementById(id).classList.toggle("open");
+      document.getElementById("sbUrl").value = cfg.sbUrl || "";
+      document.getElementById("sbKey").value = cfg.sbKey || "";
+      document.getElementById("sbEmail").value = cfg.email || "";
+    }
+
+    async function sha256(txt) {
+      const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(txt));
+      return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    async function saveConfig() {
+      cfg.sbUrl = document.getElementById("sbUrl").value.trim().replace(/\/+$/, "");
+      cfg.sbKey = document.getElementById("sbKey").value.trim();
+      cfg.email = document.getElementById("sbEmail").value.trim();
+      const pass = document.getElementById("sbPass").value;
+      if (pass) cfg.password = pass;
+      const pin = document.getElementById("newPin").value.trim();
+      if (pin) cfg.pinHash = await sha256(pin);
+      localStorage.setItem(CFG_KEY, JSON.stringify(cfg));
+      document.getElementById("newPin").value = "";
+      alert(lang === "hi" ? "सेटिंग सेव हो गई।" : "Settings saved.");
+    }
+
+    function clearPin() {
+      cfg.pinHash = "";
+      localStorage.setItem(CFG_KEY, JSON.stringify(cfg));
+      alert(lang === "hi" ? "पिन हटा दिया गया।" : "PIN disabled.");
+    }
+
+    function lockNow() { sessionUnlocked = false; checkPinGate(); }
+
+    function checkPinGate() {
+      const el = document.getElementById("lockScreen");
+      if (cfg.pinHash && !sessionUnlocked) {
+        el.classList.add("show");
+        document.getElementById("pinInput").focus();
+      } else {
+        el.classList.remove("show");
+      }
+    }
+
+    async function unlockPin() {
+      const pin = document.getElementById("pinInput").value.trim();
+      if (await sha256(pin) === cfg.pinHash) {
+        sessionUnlocked = true;
+        document.getElementById("pinInput").value = "";
+        document.getElementById("pinMsg").textContent = "";
+        checkPinGate();
+      } else {
+        document.getElementById("pinMsg").textContent = t("wrongPin");
+      }
+    }
+
+    function addLoan(e) {
+      e.preventDefault();
+      const sanctioned = +document.getElementById("sanctioned").value;
+      const advance = +document.getElementById("advance").value;
+      db.loans.unshift({
+        id: crypto.randomUUID(),
+        name: document.getElementById("name").value.trim(),
+        phone: document.getElementById("phone").value.trim(),
+        area: document.getElementById("area").value.trim(),
+        guarantor: document.getElementById("guarantor").value.trim(),
+        sanctioned,
+        advance,
+        netDisbursed: sanctioned - advance,
+        emi: +document.getElementById("emi").value,
+        count: +document.getElementById("count").value,
+        penaltyPerMiss: +document.getElementById("penalty").value || 0,
+        freq: document.getElementById("freq").value,
+        skipSundays: document.getElementById("skipSun").checked,
+        settlementDiscount: 0,
+        startDate: today(),
+        status: "active",
+        refinancedFromId: null
+      });
+      e.target.reset();
+      saveDb();
+    }
+
+    function paidTotal(loanId) {
+      return db.collections
+        .filter(c => c.loanId === loanId && c.entryType === "installment")
+        .reduce((s, c) => s + Number(c.amount), 0);
+    }
+
+    function discountTotal(loan) {
+      const colDisc = db.collections
+        .filter(c => c.loanId === loan.id && c.entryType === "discount")
+        .reduce((s, c) => s + Number(c.amount), 0);
+      return Number(loan.settlementDiscount || 0) + colDisc;
+    }
+
+    function expectedDue(loan) {
+      if (loan.status !== "active") return 0;
+      const start = new Date(loan.startDate + "T00:00:00");
+      const now = new Date(today() + "T00:00:00");
+      if (now <= start) return 0;
+      let units = 0;
+      if (loan.freq === "daily") {
+        for (let d = new Date(start.getTime() + 86400000); d <= now; d.setDate(d.getDate() + 1)) {
+          if (loan.skipSundays && d.getDay() === 0) continue;
+          units++;
+        }
+      } else if (loan.freq === "weekly") {
+        units = Math.floor((now - start) / (7 * 86400000));
+      } else {
+        units = Math.floor((now - start) / (30 * 86400000));
+      }
+      units = Math.min(loan.count, Math.max(0, units));
+      return Math.max(0, (units * loan.emi) - paidTotal(loan.id));
+    }
+
+    function recordPay(loanId, mode, entryType = "installment") {
+      const loan = db.loans.find(l => l.id === loanId);
+      const def = entryType === "penalty" ? (loan.penaltyPerMiss || 20) : loan.emi;
+      const raw = prompt(`${entryType.toUpperCase()} (${mode.toUpperCase()}) - ${loan.name}:`, def);
+      const amt = Number(raw);
+      if (!amt || amt <= 0) return;
+      db.collections.push({
+        id: crypto.randomUUID(),
+        loanId,
+        entryType,
+        amount: amt,
+        mode,
+        collectedDate: today()
+      });
+      const bal = Math.max(0, loan.sanctioned - paidTotal(loanId) - discountTotal(loan));
+      if (bal === 0) loan.status = "closed";
+      saveDb();
+    }
+
+    function earlyClose(loanId) {
+      const loan = db.loans.find(l => l.id === loanId);
+      const rem = Math.max(0, loan.sanctioned - paidTotal(loan.id) - discountTotal(loan));
+      const disc = Number(prompt(lang === "hi" ? `बाकी ₹${rem} में कितनी छूट (Rebate) देनी है?` : `Rebate discount from ₹${rem}:`, 0));
+      if (isNaN(disc) || disc < 0 || disc > rem) return;
+      const finalPay = rem - disc;
+      if (!confirm(lang === "hi" ? `छूट ₹${disc}, अंतिम नकद जमा ₹${finalPay} लेकर खाता बंद करें?` : `Apply ₹${disc} rebate, collect ₹${finalPay} cash, and close?`)) return;
+      if (disc > 0) db.collections.push({ id: crypto.randomUUID(), loanId, entryType: "discount", amount: disc, mode: "cash", collectedDate: today() });
+      if (finalPay > 0) db.collections.push({ id: crypto.randomUUID(), loanId, entryType: "installment", amount: finalPay, mode: "cash", collectedDate: today() });
+      loan.status = "closed";
+      saveDb();
+    }
+
+    function rolloverLoan(loanId) {
+      const oldLoan = db.loans.find(l => l.id === loanId);
+      const rem = Math.max(0, oldLoan.sanctioned - paidTotal(oldLoan.id) - discountTotal(oldLoan));
+      const newSanctioned = Number(prompt(lang === "hi" ? "नया लोन पास राशि (₹):" : "New sanctioned amount (₹):", oldLoan.sanctioned));
+      if (!newSanctioned) return;
+      const newAdvance = Number(prompt(lang === "hi" ? "नया एडवांस ब्याज (₹):" : "New advance interest (₹):", oldLoan.advance));
+      const netCash = newSanctioned - newAdvance - rem;
+      const msg = lang === "hi"
+        ? `पुराना बाकी ₹${rem} काटकर खाता पलटें?\nग्राहक को हाथ में देने योग्य शुद्ध नकद: ₹${netCash}`
+        : `Close old balance ₹${rem} and rollover?\nNet cash to hand over: ₹${netCash}`;
+      if (!confirm(msg)) return;
+
+      oldLoan.status = "closed";
+      db.loans.unshift({
+        id: crypto.randomUUID(),
+        name: oldLoan.name,
+        phone: oldLoan.phone,
+        area: oldLoan.area,
+        guarantor: oldLoan.guarantor,
+        sanctioned: newSanctioned,
+        advance: newAdvance,
+        netDisbursed: netCash,
+        emi: oldLoan.emi,
+        count: oldLoan.count,
+        penaltyPerMiss: oldLoan.penaltyPerMiss,
+        freq: oldLoan.freq,
+        skipSundays: oldLoan.skipSundays,
+        settlementDiscount: 0,
+        startDate: today(),
+        status: "active",
+        refinancedFromId: oldLoan.id
+      });
+      saveDb();
+    }
+
+    function waReceipt(loanId) {
+      const l = db.loans.find(x => x.id === loanId);
+      if (!l.phone) return alert(lang === "hi" ? "पहले मोबाइल नंबर सेव करें।" : "Save phone number first.");
+      const paid = paidTotal(l.id);
+      const bal = Math.max(0, l.sanctioned - paid - discountTotal(l));
+      const msg = encodeURIComponent(I18N[lang].receipt(l, paid, bal));
+      window.open(`https://wa.me/${l.phone.replace(/\D/g, "")}?text=${msg}`, "_blank");
+    }
+
+    function exportJson() {
+      const blob = new Blob([JSON.stringify(db, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `vasool-backup-${today()}.json`;
+      a.click();
+    }
+
+    function exportCsv() {
+      const rows = [["loan_id","name","phone","area","guarantor","freq","sanctioned","advance","net_disbursed","paid","balance","overdue","status"]];
+      for (const l of db.loans) {
+        const p = paidTotal(l.id);
+        const bal = Math.max(0, l.sanctioned - p - discountTotal(l));
+        rows.push([l.id,l.name,l.phone,l.area,l.guarantor,l.freq,l.sanctioned,l.advance,l.netDisbursed,p,bal,expectedDue(l),l.status]);
+      }
+      const csv = rows.map(r => r.map(v => `"${String(v ?? "").replace(/"/g,'""')}"`).join(",")).join("\n");
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+      a.download = `vasool-summary-${today()}.csv`;
+      a.click();
+    }
+
+    function importJson(e) {
+      const f = e.target.files[0];
+      if (!f) return;
+      f.text().then(txt => {
+        const parsed = JSON.parse(txt);
+        if (!Array.isArray(parsed.loans) || !Array.isArray(parsed.collections)) return alert("Invalid JSON.");
+        db = parsed;
+        saveDb();
+      });
+    }
+
+    async function syncSupabase() {
+      if (!cfg.sbUrl || !cfg.sbKey || !cfg.email || !cfg.password) {
+        return alert(lang === "hi" ? "पहले सिंक/पिन में Supabase जानकारी भरें।" : "Fill Supabase details in Sync / PIN first.");
+      }
+      const statusEl = document.getElementById("syncStatus");
+      statusEl.textContent = lang === "hi" ? "सिंक हो रहा है..." : "Syncing...";
+      try {
+        const authRes = await fetch(`${cfg.sbUrl}/auth/v1/token?grant_type=password`, {
+          method: "POST",
+          headers: { "apikey": cfg.sbKey, "Content-Type": "application/json" },
+          body: JSON.stringify({ email: cfg.email, password: cfg.password })
+        });
+        const auth = await authRes.json();
+        if (!auth.access_token) throw new Error(auth.error_description || auth.msg || "Auth failed");
+
+        const uid = auth.user.id;
+        const baseHeaders = {
+          "apikey": cfg.sbKey,
+          "Authorization": `Bearer ${auth.access_token}`,
+          "Content-Type": "application/json"
+        };
+
+        const loanRows = db.loans.map(l => ({
+          id: l.id, owner_id: uid, borrower_name: l.name, phone: l.phone || null,
+          area_route: l.area || null, guarantor_name: l.guarantor || null,
+          principal_sanctioned: l.sanctioned, advance_interest: l.advance,
+          net_disbursed: l.netDisbursed, frequency: l.freq,
+          installment_amount: l.emi, total_installments: l.count,
+          start_date: l.startDate, skip_sundays: !!l.skipSundays,
+          penalty_per_miss: l.penaltyPerMiss || 0,
+          refinanced_from_id: l.refinancedFromId || null, status: l.status
+        }));
+        if (loanRows.length) {
+          const r = await fetch(`${cfg.sbUrl}/rest/v1/loans`, {
+            method: "POST",
+            headers: { ...baseHeaders, "Prefer": "resolution=merge-duplicates" },
+            body: JSON.stringify(loanRows)
+          });
+          if (!r.ok) throw new Error("Loans push failed");
+        }
+
+        const colRows = db.collections.map(c => ({
+          id: c.id, owner_id: uid, loan_id: c.loanId,
+          entry_type: c.entryType || "installment", amount: c.amount,
+          mode: c.mode, collected_date: c.collectedDate
+        }));
+        if (colRows.length) {
+          const r = await fetch(`${cfg.sbUrl}/rest/v1/collections`, {
+            method: "POST",
+            headers: { ...baseHeaders, "Prefer": "resolution=merge-duplicates" },
+            body: JSON.stringify(colRows)
+          });
+          if (!r.ok) throw new Error("Collections push failed");
+        }
+
+        const [rLoans, rCols] = await Promise.all([
+          fetch(`${cfg.sbUrl}/rest/v1/loans?select=*`, { headers: baseHeaders }).then(r => r.json()),
+          fetch(`${cfg.sbUrl}/rest/v1/collections?select=*`, { headers: baseHeaders }).then(r => r.json())
+        ]);
+
+        const loanMap = new Map(db.loans.map(l => [l.id, l]));
+        for (const row of (rLoans || [])) {
+          loanMap.set(row.id, {
+            id: row.id, name: row.borrower_name, phone: row.phone || "",
+            area: row.area_route || "", guarantor: row.guarantor_name || "",
+            sanctioned: Number(row.principal_sanctioned),
+            advance: Number(row.advance_interest), netDisbursed: Number(row.net_disbursed),
+            freq: row.frequency, emi: Number(row.installment_amount),
+            count: Number(row.total_installments), startDate: row.start_date,
+            skipSundays: !!row.skip_sundays, penaltyPerMiss: Number(row.penalty_per_miss || 0),
+            settlementDiscount: Number(row.settlement_discount || 0),
+            refinancedFromId: row.refinanced_from_id || null, status: row.status
+          });
+        }
+        db.loans = [...loanMap.values()];
+
+        const colMap = new Map(db.collections.map(c => [c.id, c]));
+        for (const row of (rCols || [])) {
+          colMap.set(row.id, {
+            id: row.id, loanId: row.loan_id, entryType: row.entry_type,
+            amount: Number(row.amount), mode: row.mode, collectedDate: row.collected_date
+          });
+        }
+        db.collections = [...colMap.values()];
+
+        saveDb();
+        statusEl.textContent = (lang === "hi" ? "सिंक पूरा: " : "Synced: ") + new Date().toLocaleTimeString();
+      } catch (err) {
+        statusEl.textContent = "Sync error: " + err.message;
+      }
+    }
+
+    function render() {
+      const td = today();
+      const todayCols = db.collections.filter(c => c.collectedDate === td && c.entryType === "installment");
+      const cashToday = todayCols.filter(c => c.mode === "cash").reduce((s, c) => s + Number(c.amount), 0);
+      const upiToday = todayCols.filter(c => c.mode === "upi").reduce((s, c) => s + Number(c.amount), 0);
+      const disbursedToday = db.loans.filter(l => l.startDate === td).reduce((s, l) => s + Number(l.netDisbursed), 0);
+
+      document.getElementById("stats").innerHTML = `
+        <div class="card"><div class="mut">${t("cashIn")}</div><div class="big">₹${cashToday}</div></div>
+        <div class="card"><div class="mut">${t("upiIn")}</div><div class="big">₹${upiToday}</div></div>
+        <div class="card"><div class="mut">${t("disbursed")}</div><div class="big">₹${disbursedToday}</div></div>
+        <div class="card"><div class="mut">${t("pocket")}</div><div class="big">₹${cashToday - disbursedToday}</div></div>
+      `;
+
+      const q = document.getElementById("search").value.trim().toLowerCase();
+      const st = document.getElementById("statusFilter").value;
+      const items = db.loans.filter(l => {
+        const due = expectedDue(l);
+        const matchSt = st === "all" ? true : st === "overdue" ? (l.status === "active" && due > 0) : l.status === st;
+        const matchQ = !q || `${l.name} ${l.area} ${l.guarantor}`.toLowerCase().includes(q);
+        return matchSt && matchQ;
+      });
+
+      document.getElementById("list").innerHTML = items.map(l => {
+        const paid = paidTotal(l.id);
+        const bal = Math.max(0, l.sanctioned - paid - discountTotal(l));
+        const due = expectedDue(l);
+        const cov = (paid / l.emi).toFixed(1);
+        return `<div class="card"><div class="row">
+          <div>
+            <b>${esc(l.name)}</b> <span class="pill">${esc(l.area || "-")}</span> <span class="pill">${l.freq}</span>
+            ${due > 0 ? `<span class="pill due">${t("overdue")}: ₹${due}</span>` : ""}
+            <div class="mut">${t("netGiven")}: ₹${l.netDisbursed} | ${t("paid")}: ₹${paid} (${cov}/${l.count}) | ${t("bal")}: ₹${bal}</div>
+          </div>
+          <div class="actions">
+            <button onclick="recordPay('${l.id}','cash','installment')">${t("cashBtn")}</button>
+            <button class="sec" onclick="recordPay('${l.id}','upi','installment')">${t("upiBtn")}</button>
+            <button class="sec" onclick="recordPay('${l.id}','cash','penalty')">${t("penBtn")}</button>
+            <button class="warn" onclick="rolloverLoan('${l.id}')">${t("rollBtn")}</button>
+            <button class="sec" onclick="earlyClose('${l.id}')">${t("closeBtn")}</button>
+            <button class="sec" onclick="waReceipt('${l.id}')">${t("waBtn")}</button>
+          </div>
+        </div></div>`;
+      }).join("") || `<div class="card mut">${t("empty")}</div>`;
+    }
+
+    if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(() => {});
+    applyLabels();
+    checkPinGate();
+    render();
+  </script>
+</body>
+</html>
